@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="liquidbounce_ui/liquidbounce_ui.vcxproj" Id="305b4ae2-e40d-424e-81a5-fe54587bfaae" />
+</Solution>

@@ -1,0 +1,312 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="include">
+      <UniqueIdentifier>{e04f1256-f0c5-4460-9122-631099d2aeea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{e2d306a5-c50c-42f9-8023-9df3577a8169}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party">
+      <UniqueIdentifier>{bee66203-90b8-43db-ac5b-31964a7e8713}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\ui">
+      <UniqueIdentifier>{7aef7536-071d-4a34-9036-c08943ce8294}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demo">
+      <UniqueIdentifier>{34118348-71c2-4649-8925-486b725fc768}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{513ef6bc-2aee-4246-96c5-e276aa7dcbcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\common">
+      <UniqueIdentifier>{caf05203-6450-4608-a6c5-ce6ee0c7822b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\config">
+      <UniqueIdentifier>{41e598da-b50f-4196-9254-d4ad6db9d5f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\hud">
+      <UniqueIdentifier>{8b5c5c9d-e2a8-49e2-959a-fb9f1876ce10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\menu">
+      <UniqueIdentifier>{cebc0cd2-12e5-4281-8817-c9b92d10a0c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\widgets">
+      <UniqueIdentifier>{49793161-f295-48b4-98f6-93343503d93f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\settings">
+      <UniqueIdentifier>{d136a1a7-1c04-46ee-a9ea-93c4654355cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\ImAnim">
+      <UniqueIdentifier>{4aece098-b03b-45d9-a5ce-b72b548dccb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\imgui">
+      <UniqueIdentifier>{0875c541-eb59-413f-8f7b-26bcf26b5971}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\nlohmann">
+      <UniqueIdentifier>{973a3342-077c-4569-b9d3-21db52fa6dde}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\stb">
+      <UniqueIdentifier>{64025b91-7d22-4c71-878e-6fead3124f23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\imgui\backends">
+      <UniqueIdentifier>{f6939e61-7c7d-4a3f-8517-be47476ba00c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\ui\app.h">
+      <Filter>include\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ui\catalog.h">
+      <Filter>include\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ui\context.h">
+      <Filter>include\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demo\demo.h">
+      <Filter>src\demo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\animation.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\callback.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\color.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\drawing.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\layout.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\panel_clip.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\state_cache.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\common\style.h">
+      <Filter>src\ui\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\config\snapshot.h">
+      <Filter>src\ui\config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\config\store.h">
+      <Filter>src\ui\config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\hud\component.h">
+      <Filter>src\ui\hud</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\hud\components.h">
+      <Filter>src\ui\hud</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\hud\editor.h">
+      <Filter>src\ui\hud</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\hud\hud.h">
+      <Filter>src\ui\hud</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\menu\category_panel.h">
+      <Filter>src\ui\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\menu\clickgui.h">
+      <Filter>src\ui\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\menu\configs.h">
+      <Filter>src\ui\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\menu\menu.h">
+      <Filter>src\ui\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\settings\renderers.h">
+      <Filter>src\ui\settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\settings\view.h">
+      <Filter>src\ui\settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\binding.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\buttons.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\dropdown.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\numeric_input.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\state.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\text_input.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\runtime.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\ImAnim\im_anim.h">
+      <Filter>third_party\ImAnim</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\backends\imgui_impl_dx11.h">
+      <Filter>third_party\imgui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\backends\imgui_impl_win32.h">
+      <Filter>third_party\imgui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\imconfig.h">
+      <Filter>third_party\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\imgui.h">
+      <Filter>third_party\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\imgui_internal.h">
+      <Filter>third_party\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\imstb_rectpack.h">
+      <Filter>third_party\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\imstb_textedit.h">
+      <Filter>third_party\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\imgui\imstb_truetype.h">
+      <Filter>third_party\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\nlohmann\json.hpp">
+      <Filter>third_party\nlohmann</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\stb\stb_image.h">
+      <Filter>third_party\stb</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\demo\demo.cpp">
+      <Filter>src\demo</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\common\animation.cpp">
+      <Filter>src\ui\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\common\color.cpp">
+      <Filter>src\ui\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\common\drawing.cpp">
+      <Filter>src\ui\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\common\layout.cpp">
+      <Filter>src\ui\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\common\panel_clip.cpp">
+      <Filter>src\ui\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\common\style.cpp">
+      <Filter>src\ui\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\config\snapshot.cpp">
+      <Filter>src\ui\config</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\config\store.cpp">
+      <Filter>src\ui\config</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\arraylist.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\drag.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\editor.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\hud.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\keystrokes.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\keybinds.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\hud\notifications.cpp">
+      <Filter>src\ui\hud</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\menu\category_panel.cpp">
+      <Filter>src\ui\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\menu\clickgui.cpp">
+      <Filter>src\ui\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\menu\configs.cpp">
+      <Filter>src\ui\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\menu\menu.cpp">
+      <Filter>src\ui\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\settings\basic_renderers.cpp">
+      <Filter>src\ui\settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\settings\binding_renderers.cpp">
+      <Filter>src\ui\settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\settings\color_renderer.cpp">
+      <Filter>src\ui\settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\settings\group_renderers.cpp">
+      <Filter>src\ui\settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\settings\view.cpp">
+      <Filter>src\ui\settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\widgets\binding.cpp">
+      <Filter>src\ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\widgets\buttons.cpp">
+      <Filter>src\ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\widgets\dropdown.cpp">
+      <Filter>src\ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\widgets\numeric_input.cpp">
+      <Filter>src\ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\widgets\text_input.cpp">
+      <Filter>src\ui\widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\app.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\catalog.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\context.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\runtime.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\ImAnim\im_anim.cpp">
+      <Filter>third_party\ImAnim</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\imgui\backends\imgui_impl_dx11.cpp">
+      <Filter>third_party\imgui\backends</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\imgui\backends\imgui_impl_win32.cpp">
+      <Filter>third_party\imgui\backends</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\imgui\imgui.cpp">
+      <Filter>third_party\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\imgui\imgui_draw.cpp">
+      <Filter>third_party\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\imgui\imgui_tables.cpp">
+      <Filter>third_party\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\imgui\imgui_widgets.cpp">
+      <Filter>third_party\imgui</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
