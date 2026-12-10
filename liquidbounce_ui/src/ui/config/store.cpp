@@ -32,14 +32,14 @@ namespace ui::config
 
         constexpr std::size_t maximum_config_size = 16 * 1024 * 1024;
 
-        std::filesystem::path     g_directory          = {};
-        std::filesystem::path     g_selected_file      = {};
-        std::vector<config_entry> g_entries            = {};
-        std::string               g_directory_error    = {};
-        std::string               g_error              = {};
-        clock::time_point         g_refreshed_at       = {};
-        std::uint64_t             g_next_entry_id      = 1;
-        std::uint64_t             g_temporary_sequence = 0;
+        std::filesystem::path     config_directory     = {};
+        std::filesystem::path     selected_config_file = {};
+        std::vector<config_entry> config_entries       = {};
+        std::string               directory_error      = {};
+        std::string               operation_error      = {};
+        clock::time_point         refreshed_at         = {};
+        std::uint64_t             next_entry_id        = 1;
+        std::uint64_t             temporary_sequence   = 0;
 
         class file_handle
         {
@@ -99,7 +99,7 @@ namespace ui::config
         {
             for (int attempt = 0; attempt < 16; ++attempt)
             {
-                const std::filesystem::path path   = g_directory / (".config." + std::to_string(GetCurrentProcessId()) + "." + std::to_string(clock::now().time_since_epoch().count()) + "." + std::to_string(++g_temporary_sequence) + ".tmp");
+                const std::filesystem::path path   = config_directory / (".config." + std::to_string(GetCurrentProcessId()) + "." + std::to_string(clock::now().time_since_epoch().count()) + "." + std::to_string(++temporary_sequence) + ".tmp");
                 const HANDLE                handle = CreateFileW(path.c_str(), GENERIC_WRITE | DELETE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
                 if (handle != INVALID_HANDLE_VALUE)
                 {
@@ -205,43 +205,43 @@ namespace ui::config
 
     void init(const std::filesystem::path& directory)
     {
-        g_directory = directory;
-        g_entries.clear();
-        g_selected_file.clear();
-        g_directory_error.clear();
-        g_error.clear();
-        g_refreshed_at  = {};
-        g_next_entry_id = 1;
+        config_directory = directory;
+        config_entries.clear();
+        selected_config_file.clear();
+        directory_error.clear();
+        operation_error.clear();
+        refreshed_at  = {};
+        next_entry_id = 1;
         refresh(true);
     }
 
     void refresh(bool force)
     {
         const clock::time_point now = clock::now();
-        if (!force && now - g_refreshed_at < std::chrono::milliseconds(500))
+        if (!force && now - refreshed_at < std::chrono::milliseconds(500))
         {
             return;
         }
-        g_refreshed_at = now;
-        g_directory_error.clear();
+        refreshed_at = now;
+        directory_error.clear();
         try
         {
             std::error_code error = {};
-            if (g_directory.empty())
+            if (config_directory.empty())
             {
-                g_directory_error = "Configuration directory is unavailable";
-                g_entries.clear();
+                directory_error = "Configuration directory is unavailable";
+                config_entries.clear();
                 return;
             }
-            std::filesystem::create_directories(g_directory, error);
+            std::filesystem::create_directories(config_directory, error);
             if (error)
             {
-                g_directory_error = "Cannot create configs directory: " + error.message();
-                g_entries.clear();
+                directory_error = "Cannot create configs directory: " + error.message();
+                config_entries.clear();
                 return;
             }
             std::vector<config_entry>                 entries  = {};
-            std::filesystem::directory_iterator       iterator = {g_directory, error};
+            std::filesystem::directory_iterator       iterator = {config_directory, error};
             const std::filesystem::directory_iterator end      = {};
             while (!error && iterator != end)
             {
@@ -258,7 +258,7 @@ namespace ui::config
             }
             if (error)
             {
-                g_directory_error = "Cannot read configs directory: " + error.message();
+                directory_error = "Cannot read configs directory: " + error.message();
                 return;
             }
             std::vector<std::pair<std::string, std::size_t>> order = {};
@@ -271,8 +271,8 @@ namespace ui::config
             std::vector<config_entry> sorted = {};
             sorted.reserve(entries.size());
             std::unordered_map<std::filesystem::path, std::uint32_t> previous_ids = {};
-            previous_ids.reserve(g_entries.size());
-            for (const config_entry& entry : g_entries)
+            previous_ids.reserve(config_entries.size());
+            for (const config_entry& entry : config_entries)
             {
                 previous_ids.emplace(entry.m_filename, entry.m_ui_id);
             }
@@ -285,51 +285,51 @@ namespace ui::config
                 }
                 else
                 {
-                    if (g_next_entry_id > std::numeric_limits<std::uint32_t>::max())
+                    if (next_entry_id > std::numeric_limits<std::uint32_t>::max())
                     {
                         throw std::runtime_error("Configuration UI identities are exhausted");
                     }
-                    entries[index].m_ui_id = static_cast<std::uint32_t>(g_next_entry_id++);
+                    entries[index].m_ui_id = static_cast<std::uint32_t>(next_entry_id++);
                 }
                 sorted.push_back(std::move(entries[index]));
             }
-            g_entries = std::move(sorted);
-            if (std::ranges::find(g_entries, g_selected_file, &config_entry::m_filename) == g_entries.end())
+            config_entries = std::move(sorted);
+            if (std::ranges::find(config_entries, selected_config_file, &config_entry::m_filename) == config_entries.end())
             {
-                g_selected_file.clear();
+                selected_config_file.clear();
             }
         }
         catch (const std::exception& error)
         {
-            g_directory_error = "Cannot read configs directory: " + std::string(error.what());
-            g_entries.clear();
-            g_selected_file.clear();
+            directory_error = "Cannot read configs directory: " + std::string(error.what());
+            config_entries.clear();
+            selected_config_file.clear();
         }
     }
 
     const std::vector<config_entry>& entries()
     {
-        return g_entries;
+        return config_entries;
     }
 
     const std::filesystem::path& selected_file()
     {
-        return g_selected_file;
+        return selected_config_file;
     }
 
     const std::string& last_error()
     {
-        return g_error.empty() ? g_directory_error : g_error;
+        return operation_error.empty() ? directory_error : operation_error;
     }
 
     bool save(std::string_view name)
     {
-        g_error.clear();
+        operation_error.clear();
         try
         {
             const std::filesystem::path filename = config_filename(name);
             refresh(true);
-            if (!g_directory_error.empty())
+            if (!directory_error.empty())
             {
                 return false;
             }
@@ -338,7 +338,7 @@ namespace ui::config
             {
                 throw std::runtime_error("Configuration exceeds the 16 MiB size limit");
             }
-            const std::filesystem::path target  = g_directory / filename;
+            const std::filesystem::path target  = config_directory / filename;
             file_handle                 output  = create_temporary();
             std::size_t                 written = 0;
             while (written < contents.size())
@@ -356,12 +356,12 @@ namespace ui::config
             }
             output.replace(target);
             refresh(true);
-            g_selected_file = filename;
+            selected_config_file = filename;
             return true;
         }
         catch (const std::exception& error)
         {
-            g_error = error.what();
+            operation_error = error.what();
             return false;
         }
     }
@@ -369,21 +369,21 @@ namespace ui::config
     bool load(const std::filesystem::path& filename)
     {
         common::callback_scope callbacks = {};
-        g_error.clear();
+        operation_error.clear();
         try
         {
-            if (g_directory.empty() || filename.empty() || filename.has_parent_path() || filename.native().find(L':') != std::wstring::npos || !is_json_file(filename))
+            if (config_directory.empty() || filename.empty() || filename.has_parent_path() || filename.native().find(L':') != std::wstring::npos || !is_json_file(filename))
             {
                 throw std::runtime_error("Invalid configuration file");
             }
-            std::istringstream input = std::istringstream(read_configuration(g_directory / filename));
+            std::istringstream input = std::istringstream(read_configuration(config_directory / filename));
             decode_snapshot(input);
-            g_selected_file = filename;
+            selected_config_file = filename;
             return true;
         }
         catch (const std::exception& error)
         {
-            g_error = "Cannot load config: " + std::string(error.what());
+            operation_error = "Cannot load config: " + std::string(error.what());
             return false;
         }
     }

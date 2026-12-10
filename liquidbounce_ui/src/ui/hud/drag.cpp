@@ -26,7 +26,7 @@ namespace ui::hud
             std::string_view m_target_id = {};
         };
 
-        drag_state g_drag_state = {};
+        drag_state current_drag = {};
 
         std::optional<magnetic_snap> find_snap(float center, float size, float viewport, bool horizontal, std::span<const editor_element> elements, std::string_view component_id)
         {
@@ -145,23 +145,23 @@ namespace ui::hud
 
     const drag_state& get_drag_state()
     {
-        return g_drag_state;
+        return current_drag;
     }
 
     void cancel_drag()
     {
-        g_drag_state = {};
+        current_drag = {};
     }
 
     void update_drag(std::span<const editor_element> elements, bool is_in_editor)
     {
-        if (!g_drag_state.m_is_dragging)
+        if (!current_drag.m_is_dragging)
         {
             return;
         }
-        hud::component* component = ui::get_component(g_drag_state.m_component_id);
-        const auto      found     = std::ranges::find(elements, g_drag_state.m_component_id, &editor_element::m_id);
-        if (!is_in_editor || ImGui::GetIO().AppFocusLost || !component || !component->m_is_enabled || found == elements.end() || !ImGui::IsMouseDown(g_drag_state.m_button))
+        hud::component* component = ui::get_component(current_drag.m_component_id);
+        const auto      found     = std::ranges::find(elements, current_drag.m_component_id, &editor_element::m_id);
+        if (!is_in_editor || ImGui::GetIO().AppFocusLost || !component || !component->m_is_enabled || found == elements.end() || !ImGui::IsMouseDown(current_drag.m_button))
         {
             cancel_drag();
             return;
@@ -173,7 +173,7 @@ namespace ui::hud
         const ImGuiViewport& viewport = *ImGui::GetMainViewport();
         const float          scale    = get_context().get_scale();
         const ImVec2         cursor   = {(ImGui::GetIO().MousePos.x - viewport.Pos.x) / scale, (ImGui::GetIO().MousePos.y - viewport.Pos.y) / scale};
-        component->m_alignment        = calculate_alignment(found->m_size, {viewport.Size.x / scale, viewport.Size.y / scale}, cursor, elements, ui::is_input_down(ImGuiKey_LeftShift), g_drag_state);
+        component->m_alignment        = calculate_alignment(found->m_size, {viewport.Size.x / scale, viewport.Size.y / scale}, cursor, elements, ui::is_input_down(ImGuiKey_LeftShift), current_drag);
     }
 
     void begin_drag(hud::component& component, ImVec2 size, ImVec2 position)
@@ -184,20 +184,20 @@ namespace ui::hud
         ImGui::InvisibleButton("content", extent, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle);
         for (const int button : {ImGuiMouseButton_Left, ImGuiMouseButton_Middle})
         {
-            if (ImGui::IsItemClicked(button) && !g_drag_state.m_is_dragging)
+            if (ImGui::IsItemClicked(button) && !current_drag.m_is_dragging)
             {
                 if (button == ImGuiMouseButton_Left)
                 {
                     ui::bring_component_to_front(component.m_id);
                 }
-                g_drag_state                         = {};
-                g_drag_state.m_is_dragging           = true;
-                g_drag_state.m_component_id          = component.m_id;
-                g_drag_state.m_button                = button;
+                current_drag                         = {};
+                current_drag.m_is_dragging           = true;
+                current_drag.m_component_id          = component.m_id;
+                current_drag.m_button                = button;
                 const ImVec2 cursor                  = {(ImGui::GetIO().MousePos.x - viewport.Pos.x) / scale, (ImGui::GetIO().MousePos.y - viewport.Pos.y) / scale};
-                g_drag_state.m_pointer_center_offset = {position.x + size.x / 2 - cursor.x, position.y + size.y / 2 - cursor.y};
-                g_drag_state.m_horizontal_zone       = cursor.x < viewport.Size.x / scale / 3 ? horizontal_anchor_zone::left : (cursor.x > viewport.Size.x / scale * 2 / 3 ? horizontal_anchor_zone::right : horizontal_anchor_zone::center);
-                g_drag_state.m_vertical_zone         = cursor.y < viewport.Size.y / scale / 3 ? vertical_anchor_zone::upper : (cursor.y > viewport.Size.y / scale * 2 / 3 ? vertical_anchor_zone::lower : vertical_anchor_zone::center);
+                current_drag.m_pointer_center_offset = {position.x + size.x / 2 - cursor.x, position.y + size.y / 2 - cursor.y};
+                current_drag.m_horizontal_zone       = cursor.x < viewport.Size.x / scale / 3 ? horizontal_anchor_zone::left : (cursor.x > viewport.Size.x / scale * 2 / 3 ? horizontal_anchor_zone::right : horizontal_anchor_zone::center);
+                current_drag.m_vertical_zone         = cursor.y < viewport.Size.y / scale / 3 ? vertical_anchor_zone::upper : (cursor.y > viewport.Size.y / scale * 2 / 3 ? vertical_anchor_zone::lower : vertical_anchor_zone::center);
             }
         }
     }

@@ -29,8 +29,8 @@ namespace ui
     {
         constexpr double smart_mouse_hold_seconds = 0.2;
 
-        std::function<void(std::string_view, std::string_view, bool)> g_on_module_changed          = {};
-        std::unordered_map<std::string, bool>                         g_previous_component_enabled = {};
+        std::function<void(std::string_view, std::string_view, bool)> module_changed_callback    = {};
+        std::unordered_map<std::string, bool>                         previous_component_enabled = {};
 
         void set_module_effective_enabled(ui::module& value, bool is_enabled) noexcept;
 
@@ -310,12 +310,12 @@ namespace ui
 
     void init_runtime(std::function<void(std::string_view, std::string_view, bool)> on_module_changed)
     {
-        g_on_module_changed = std::move(on_module_changed);
+        module_changed_callback = std::move(on_module_changed);
     }
 
     void shutdown_runtime()
     {
-        g_on_module_changed = {};
+        module_changed_callback = {};
         for (ui::category& category : g_categories)
         {
             for (ui::module& value : category.m_modules)
@@ -329,7 +329,7 @@ namespace ui
                 }
             }
         }
-        g_previous_component_enabled.clear();
+        previous_component_enabled.clear();
     }
 
     void validate_catalog()
@@ -383,7 +383,7 @@ namespace ui
 
     void init_hud_components()
     {
-        g_previous_component_enabled.clear();
+        previous_component_enabled.clear();
         if (g_hud_components.empty())
         {
             const auto append = [](hud::component_type type, const char* id, const char* name, const char* description, hud::alignment position, bool enabled)
@@ -405,7 +405,7 @@ namespace ui
         }
         for (hud::component& component : g_hud_components)
         {
-            g_previous_component_enabled[component.m_id] = component.m_is_enabled;
+            previous_component_enabled[component.m_id] = component.m_is_enabled;
         }
         synchronize_hud_components();
     }
@@ -498,18 +498,18 @@ namespace ui
 
     void synchronize_hud_components()
     {
-        std::erase_if(g_previous_component_enabled, [](const auto& entry)
+        std::erase_if(previous_component_enabled, [](const auto& entry)
         {
             return get_component(entry.first) == nullptr;
         });
         for (hud::component& component : g_hud_components)
         {
             const bool enabled = component.m_is_enabled;
-            if (!enabled && g_previous_component_enabled[component.m_id])
+            if (!enabled && previous_component_enabled[component.m_id])
             {
                 set_component_alignment(component.m_id, component.m_default_alignment);
             }
-            g_previous_component_enabled[component.m_id] = enabled;
+            previous_component_enabled[component.m_id] = enabled;
         }
     }
 
@@ -542,7 +542,7 @@ namespace ui
                 return;
             }
             value.m_is_enabled = is_enabled;
-            if (g_on_module_changed)
+            if (module_changed_callback)
             {
                 try
                 {
@@ -553,7 +553,7 @@ namespace ui
                             return &module == &value;
                         });
                     });
-                    common::defer_callback([callback = g_on_module_changed, category_name = category == g_categories.end() ? std::string{} : category->m_name, module_name = value.m_name, is_enabled]()
+                    common::defer_callback([callback = module_changed_callback, category_name = category == g_categories.end() ? std::string{} : category->m_name, module_name = value.m_name, is_enabled]()
                     {
                         callback(category_name, module_name, is_enabled);
                     });

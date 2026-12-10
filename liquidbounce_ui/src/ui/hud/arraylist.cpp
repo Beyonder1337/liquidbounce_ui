@@ -46,23 +46,23 @@ namespace ui::hud
 
         constexpr float animation_duration = 0.2f;
 
-        std::vector<item_state>                  g_items                    = {};
-        std::unordered_map<ImGuiID, std::size_t> g_item_indices             = {};
-        ImGuiID                                  g_animation_id             = 0;
-        bool                                     g_is_initialized           = false;
-        bool                                     g_is_alignment_initialized = false;
-        bool                                     g_is_visible               = false;
-        bool                                     g_is_appearing             = false;
-        std::vector<std::size_t>                 g_visible                  = {};
-        float                                    g_opacity                  = 0;
+        std::vector<item_state>                  items                    = {};
+        std::unordered_map<ImGuiID, std::size_t> item_indices             = {};
+        ImGuiID                                  animation_id             = 0;
+        bool                                     is_initialized           = false;
+        bool                                     is_alignment_initialized = false;
+        bool                                     was_visible              = false;
+        bool                                     is_appearing             = false;
+        std::vector<std::size_t>                 visible_indices          = {};
+        float                                    array_list_opacity       = 0;
 
         void synchronize_items()
         {
-            for (item_state& state : g_items)
+            for (item_state& state : items)
             {
                 state.m_is_visible = false;
             }
-            g_visible.clear();
+            visible_indices.clear();
             const ui::context& context   = ui::get_context();
             const float        font_size = ui::common::scaled(ui::common::title_size);
             std::size_t        order     = 0;
@@ -74,8 +74,8 @@ namespace ui::hud
                     ui::common::push_id(module.m_name);
                     const ImGuiID id = ImGui::GetID("item");
                     ImGui::PopID();
-                    auto found = g_item_indices.find(id);
-                    if (found == g_item_indices.end())
+                    auto found = item_indices.find(id);
+                    if (found == item_indices.end())
                     {
                         if (!module.m_is_enabled)
                         {
@@ -83,10 +83,10 @@ namespace ui::hud
                         }
                         item_state state     = {};
                         state.m_animation_id = id;
-                        g_items.push_back(std::move(state));
-                        found = g_item_indices.emplace(id, g_items.size() - 1).first;
+                        items.push_back(std::move(state));
+                        found = item_indices.emplace(id, items.size() - 1).first;
                     }
-                    item_state& state     = g_items[found->second];
+                    item_state& state     = items[found->second];
                     state.m_order         = order++;
                     ImFont*     name_font = context.get_font(font_weight::medium);
                     ImFont*     tag_font  = context.get_font(font_weight::light);
@@ -106,7 +106,7 @@ namespace ui::hud
                     state.m_is_visible = module.m_is_enabled;
                     if (module.m_is_enabled)
                     {
-                        g_visible.push_back(found->second);
+                        visible_indices.push_back(found->second);
                     }
                 }
                 ImGui::PopID();
@@ -115,24 +115,24 @@ namespace ui::hud
 
         void layout_items(bool is_bottom)
         {
-            std::ranges::sort(g_visible, [is_bottom](std::size_t left, std::size_t right)
+            std::ranges::sort(visible_indices, [is_bottom](std::size_t left, std::size_t right)
             {
-                if (g_items[left].m_width == g_items[right].m_width)
+                if (items[left].m_width == items[right].m_width)
                 {
-                    return g_items[left].m_order < g_items[right].m_order;
+                    return items[left].m_order < items[right].m_order;
                 }
-                return is_bottom ? g_items[left].m_width < g_items[right].m_width : g_items[left].m_width > g_items[right].m_width;
+                return is_bottom ? items[left].m_width < items[right].m_width : items[left].m_width > items[right].m_width;
             });
             const float row_height      = ui::common::title_size + 10;
-            bool        reset_positions = g_opacity <= 0;
-            for (std::size_t index = 0; index < g_visible.size(); ++index)
+            bool        reset_positions = array_list_opacity <= 0;
+            for (std::size_t index = 0; index < visible_indices.size(); ++index)
             {
-                item_state& state     = g_items[g_visible[index]];
+                item_state& state      = items[visible_indices[index]];
                 const float target_y  = static_cast<float>(index) * row_height;
-                reset_positions      |= g_is_appearing && state.m_target_y != target_y;
+                reset_positions       |= is_appearing && state.m_target_y != target_y;
                 state.m_target_y      = target_y;
             }
-            for (item_state& state : g_items)
+            for (item_state& state : items)
             {
                 if (!state.m_is_positioned || reset_positions)
                 {
@@ -194,54 +194,54 @@ namespace ui::hud
 
     void init_array_list()
     {
-        for (const item_state& state : g_items)
+        for (const item_state& state : items)
         {
             ui::common::reset_animation(state.m_animation_id, "visibility", 0);
             ui::common::reset_animation(state.m_animation_id, "sort_position", 0);
         }
-        if (g_animation_id != 0)
+        if (animation_id != 0)
         {
-            ui::common::reset_animation(g_animation_id, "hud_visibility", 0);
-            ui::common::reset_animation(g_animation_id, "alignment_width", 0);
-            ui::common::reset_animation(g_animation_id, "alignment_height", 0);
-            ui::common::reset_animation(g_animation_id, "side_alignment", 0);
+            ui::common::reset_animation(animation_id, "hud_visibility", 0);
+            ui::common::reset_animation(animation_id, "alignment_width", 0);
+            ui::common::reset_animation(animation_id, "alignment_height", 0);
+            ui::common::reset_animation(animation_id, "side_alignment", 0);
         }
-        g_items.clear();
-        g_item_indices.clear();
-        g_visible.clear();
-        g_opacity                  = 0;
-        g_is_initialized           = false;
-        g_is_alignment_initialized = false;
-        g_is_visible               = false;
-        g_is_appearing             = false;
+        items.clear();
+        item_indices.clear();
+        visible_indices.clear();
+        array_list_opacity       = 0;
+        is_initialized           = false;
+        is_alignment_initialized = false;
+        was_visible              = false;
+        is_appearing             = false;
     }
 
     ImVec2 prepare_array_list(bool is_visible)
     {
-        g_is_appearing = is_visible && (!g_is_visible || g_is_appearing);
-        g_is_visible   = is_visible;
-        if (!is_visible && g_opacity <= 0)
+        is_appearing = is_visible && (!was_visible || is_appearing);
+        was_visible  = is_visible;
+        if (!is_visible && array_list_opacity <= 0)
         {
             return {};
         }
         ImGui::PushID("arraylist");
-        g_animation_id = ImGui::GetID("hud");
+        animation_id = ImGui::GetID("hud");
         synchronize_items();
         float maximum_width = 0;
-        for (const std::size_t index : g_visible)
+        for (const std::size_t index : visible_indices)
         {
-            maximum_width = std::max(maximum_width, g_items[index].m_width);
+            maximum_width = std::max(maximum_width, items[index].m_width);
         }
-        const float target_height = static_cast<float>(g_visible.size()) * (ui::common::title_size + 10);
-        if (!g_is_initialized)
+        const float target_height = static_cast<float>(visible_indices.size()) * (ui::common::title_size + 10);
+        if (!is_initialized)
         {
-            ui::common::reset_animation(g_animation_id, "hud_visibility", 0);
-            ui::common::reset_animation(g_animation_id, "alignment_width", maximum_width);
-            ui::common::reset_animation(g_animation_id, "alignment_height", target_height);
-            g_is_initialized = true;
+            ui::common::reset_animation(animation_id, "hud_visibility", 0);
+            ui::common::reset_animation(animation_id, "alignment_width", maximum_width);
+            ui::common::reset_animation(animation_id, "alignment_height", target_height);
+            is_initialized = true;
         }
-        g_opacity = ui::common::animate(g_animation_id, "hud_visibility", is_visible ? 1.0f : 0.0f, animation_duration);
-        for (item_state& state : g_items)
+        array_list_opacity = ui::common::animate(animation_id, "hud_visibility", is_visible ? 1.0f : 0.0f, animation_duration);
+        for (item_state& state : items)
         {
             if (!state.m_is_initialized)
             {
@@ -250,8 +250,8 @@ namespace ui::hud
             }
             state.m_opacity = ui::common::animate(state.m_animation_id, "visibility", state.m_is_visible ? 1.0f : 0.0f, animation_duration);
         }
-        maximum_width      = ui::common::animate(g_animation_id, "alignment_width", maximum_width, animation_duration, maximum_width);
-        const float height = ui::common::animate(g_animation_id, "alignment_height", target_height, animation_duration, target_height);
+        maximum_width      = ui::common::animate(animation_id, "alignment_width", maximum_width, animation_duration, maximum_width);
+        const float height = ui::common::animate(animation_id, "alignment_height", target_height, animation_duration, target_height);
         ImGui::PopID();
         return {maximum_width, height};
     }
@@ -262,43 +262,43 @@ namespace ui::hud
         const bool           is_right         = origin.x + ui::common::scaled(size.x) / 2 >= viewport.Pos.x + viewport.Size.x / 2;
         const bool           is_bottom        = origin.y + ui::common::scaled(size.y) / 2 >= viewport.Pos.y + viewport.Size.y / 2;
         const float          alignment_target = is_right ? 1.0f : 0.0f;
-        if (!g_is_alignment_initialized || g_opacity <= 0)
+        if (!is_alignment_initialized || array_list_opacity <= 0)
         {
-            ui::common::reset_animation(g_animation_id, "side_alignment", alignment_target);
-            g_is_alignment_initialized = true;
+            ui::common::reset_animation(animation_id, "side_alignment", alignment_target);
+            is_alignment_initialized = true;
         }
-        const float alignment = std::clamp(ui::common::animate(g_animation_id, "side_alignment", alignment_target, animation_duration, alignment_target), 0.0f, 1.0f);
+        const float alignment = std::clamp(ui::common::animate(animation_id, "side_alignment", alignment_target, animation_duration, alignment_target), 0.0f, 1.0f);
         layout_items(is_bottom);
-        g_is_appearing = false;
-        if (g_opacity > 0)
+        is_appearing = false;
+        if (array_list_opacity > 0)
         {
-            origin.x += ui::common::scaled(30) * (1 - g_opacity) * (2 * alignment - 1);
-            for (const item_state& state : g_items)
+            origin.x += ui::common::scaled(30) * (1 - array_list_opacity) * (2 * alignment - 1);
+            for (const item_state& state : items)
             {
                 if (!state.m_is_visible)
                 {
-                    draw_item(draw_list, origin, state, size.x, g_opacity, alignment);
+                    draw_item(draw_list, origin, state, size.x, array_list_opacity, alignment);
                 }
             }
-            for (const std::size_t index : g_visible)
+            for (const std::size_t index : visible_indices)
             {
-                draw_item(draw_list, origin, g_items[index], size.x, g_opacity, alignment);
+                draw_item(draw_list, origin, items[index], size.x, array_list_opacity, alignment);
             }
         }
-        const std::size_t removed = std::erase_if(g_items, [](const item_state& state)
+        const std::size_t removed = std::erase_if(items, [](const item_state& state)
         {
             const bool remove = !state.m_is_visible && state.m_opacity <= 0;
             if (remove)
             {
-                g_item_indices.erase(state.m_animation_id);
+                item_indices.erase(state.m_animation_id);
             }
             return remove;
         });
         if (removed != 0)
         {
-            for (std::size_t index = 0; index < g_items.size(); ++index)
+            for (std::size_t index = 0; index < items.size(); ++index)
             {
-                g_item_indices.at(g_items[index].m_animation_id) = index;
+                item_indices.at(items[index].m_animation_id) = index;
             }
         }
     }

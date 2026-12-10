@@ -68,8 +68,8 @@ namespace ui::widgets
             int                         m_last_seen_frame  = -1;
         };
 
-        std::unordered_map<ImGuiID, number_state> g_number_states = {};
-        std::unordered_map<ImGuiID, slider_state> g_slider_states = {};
+        std::unordered_map<ImGuiID, number_state> number_states = {};
+        std::unordered_map<ImGuiID, slider_state> slider_states = {};
 
         double snap_slider_value(double value, const slider_track& track)
         {
@@ -93,7 +93,7 @@ namespace ui::widgets
             {
                 std::swap(minimum, maximum);
             }
-            slider_state& state      = g_slider_states[ImGui::GetID(id)];
+            slider_state& state      = slider_states[ImGui::GetID(id)];
             state.m_last_seen_frame  = ImGui::GetFrameCount();
             const auto matches_value = [is_integer](double previous, double current)
             {
@@ -142,7 +142,7 @@ namespace ui::widgets
             const float   left         = start.x + inset;
             const float   length       = width - 2 * inset;
             const ImGuiID animation_id = ImGui::GetID(id);
-            slider_state& state        = g_slider_states[animation_id];
+            slider_state& state        = slider_states[animation_id];
             state.m_last_seen_frame    = ImGui::GetFrameCount();
             const float from_display   = state.m_positions[0];
             const float to_display     = state.m_positions[1];
@@ -325,14 +325,14 @@ namespace ui::widgets
 
     void clear_numeric_input_state()
     {
-        g_number_states.clear();
-        g_slider_states.clear();
+        number_states.clear();
+        slider_states.clear();
     }
 
     void collect_numeric_input_state()
     {
-        ui::common::collect_unused_states(g_number_states);
-        ui::common::collect_unused_states(g_slider_states);
+        ui::common::collect_unused_states(number_states);
+        ui::common::collect_unused_states(slider_states);
     }
 
     bool number_input(const char* id, double& value, float width, const number_input_options& options)
@@ -346,7 +346,7 @@ namespace ui::widgets
         {
             return false;
         }
-        number_state& state     = g_number_states[ImGui::GetID(id)];
+        number_state& state     = number_states[ImGui::GetID(id)];
         const int     frame     = ImGui::GetFrameCount();
         state.m_last_seen_frame = frame;
         if ((!state.m_is_active && (!state.m_is_empty || state.m_value != value)) || state.m_frame != frame - 1)
@@ -449,7 +449,7 @@ namespace ui::widgets
         ImGui::PopFont();
         ui::common::finish_row(start, width, ui::common::scaled(ui::common::body_size));
         const bool    is_changed = slider("slider", from, to, track, is_set) || is_set;
-        slider_state& state      = g_slider_states[ImGui::GetID("slider")];
+        slider_state& state      = slider_states[ImGui::GetID("slider")];
         state.m_values           = {from, to ? *to : from};
         state.m_has_upper_value  = to != nullptr;
         return is_changed;

@@ -17,9 +17,9 @@ namespace ui::settings
 {
     namespace
     {
-        bool   g_is_setting_visible        = true;
-        bool   g_is_module_enabled         = true;
-        float* g_setting_height_correction = nullptr;
+        bool   is_setting_visible        = true;
+        bool   module_enabled            = true;
+        float* setting_height_correction = nullptr;
 
         float estimate_height(const ui::setting& value, float width);
 
@@ -84,7 +84,7 @@ namespace ui::settings
 
         void render_setting(ui::setting& value, bool is_visible)
         {
-            is_visible &= g_is_setting_visible;
+            is_visible &= is_setting_visible;
             if (!is_visible && !value.m_is_mounted)
             {
                 return;
@@ -122,11 +122,11 @@ namespace ui::settings
             }
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * appearance);
             ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 1);
-            const bool previous_visibility     = g_is_setting_visible;
+            const bool previous_visibility     = is_setting_visible;
             float      child_height_correction = 0;
-            float*     previous_correction     = g_setting_height_correction;
-            g_is_setting_visible               = is_visible;
-            g_setting_height_correction        = &child_height_correction;
+            float*     previous_correction     = setting_height_correction;
+            is_setting_visible                 = is_visible;
+            setting_height_correction          = &child_height_correction;
             {
                 ui::common::content_scope visibility = ui::common::content_scope(is_visible);
                 ui::common::space(7);
@@ -134,7 +134,7 @@ namespace ui::settings
                 {
                     case ui::setting_type::label: render_label(static_cast<const ui::label_setting&>(value)); break;
                     case ui::setting_type::button:
-                        ImGui::BeginDisabled(!g_is_module_enabled);
+                        ImGui::BeginDisabled(!module_enabled);
                         render_button(static_cast<ui::button_setting&>(value));
                         ImGui::EndDisabled();
                         break;
@@ -158,8 +158,8 @@ namespace ui::settings
                 }
                 ui::common::space(7);
             }
-            g_is_setting_visible        = previous_visibility;
-            g_setting_height_correction = previous_correction;
+            is_setting_visible        = previous_visibility;
+            setting_height_correction = previous_correction;
             if (is_mounting || appearance >= 1)
             {
                 full_height = std::max(0.0f, ImGui::GetCursorScreenPos().y - start.y);
@@ -195,9 +195,9 @@ namespace ui::settings
         clear_group_renderer_state();
         clear_color_renderer_state();
         clear_binding_renderer_state();
-        g_is_setting_visible        = true;
-        g_is_module_enabled         = true;
-        g_setting_height_correction = nullptr;
+        is_setting_visible        = true;
+        module_enabled            = true;
+        setting_height_correction = nullptr;
     }
 
     void collect_cached_state()
@@ -220,12 +220,12 @@ namespace ui::settings
     {
         common::callback_scope callbacks         = {};
         const ui::setting_list submitted         = values;
-        const bool             previous_enabled  = g_is_module_enabled;
-        g_is_module_enabled                     &= is_module_enabled;
+        const bool             previous_enabled   = module_enabled;
+        module_enabled                           &= is_module_enabled;
         for (std::size_t index = first; index < submitted.size(); ++index)
         {
             render_setting(*submitted[index], is_visible);
         }
-        g_is_module_enabled = previous_enabled;
+        module_enabled = previous_enabled;
     }
 }

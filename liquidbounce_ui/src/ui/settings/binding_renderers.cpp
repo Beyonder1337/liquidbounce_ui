@@ -32,7 +32,7 @@ namespace ui::settings
             int    m_last_seen_frame = -1;
         };
 
-        std::unordered_map<ImGuiID, action_state> g_action_states = {};
+        std::unordered_map<ImGuiID, action_state> action_states   = {};
         constexpr std::array                      action_names    = std::to_array<const char*>({"Toggle", "Hold", "Smart"});
 
         void draw_centered(ImVec2 start, float width, float y, std::string_view text, ImU32 color)
@@ -43,7 +43,7 @@ namespace ui::settings
         void render_bind_action_selector(ui::bind_setting& value, ImDrawList& draw_list, ImVec2 start, float width, float action_width, bool& is_clicked)
         {
             const ImGuiID action_id = ImGui::GetID("action");
-            action_state& state     = g_action_states[action_id];
+            action_state& state     = action_states[action_id];
             if (!value.m_is_mounted || state.m_last_seen_frame < 0)
             {
                 state.m_previous   = static_cast<int>(value.m_action);
@@ -86,12 +86,12 @@ namespace ui::settings
 
     void clear_binding_renderer_state()
     {
-        g_action_states.clear();
+        action_states.clear();
     }
 
     void collect_binding_renderer_state()
     {
-        ui::common::collect_unused_states(g_action_states);
+        ui::common::collect_unused_states(action_states);
     }
 
     void render_bind(ui::bind_setting& value)

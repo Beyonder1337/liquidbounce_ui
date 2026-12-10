@@ -62,25 +62,25 @@ namespace ui::widgets
         constexpr const char* dropdown_popup_name = "clickgui_dropdown_options";
         constexpr float       dropdown_duration   = ui::common::expansion_duration;
 
-        std::unordered_map<ImGuiID, dropdown_state> g_dropdown_states                = {};
-        ImGuiID                                     g_active_dropdown                = 0;
-        ImGuiID                                     g_dropdown_popup_id              = 0;
-        bool                                        g_is_dropdown_popup_open         = false;
-        bool                                        g_is_pointer_over_dropdown_panel = false;
+        std::unordered_map<ImGuiID, dropdown_state> dropdown_states                = {};
+        ImGuiID                                     active_dropdown_id             = 0;
+        ImGuiID                                     dropdown_popup_id              = 0;
+        bool                                        is_dropdown_popup_open         = false;
+        bool                                        is_pointer_over_dropdown_panel = false;
 
         dropdown_state* active_dropdown()
         {
-            const auto found = g_dropdown_states.find(g_active_dropdown);
-            if (found != g_dropdown_states.end())
+            const auto found = dropdown_states.find(active_dropdown_id);
+            if (found != dropdown_states.end())
             {
                 return &found->second;
             }
-            if (g_active_dropdown != 0)
+            if (active_dropdown_id != 0)
             {
-                ui::common::close_popup(g_dropdown_popup_id);
-                g_active_dropdown                = 0;
-                g_is_dropdown_popup_open         = false;
-                g_is_pointer_over_dropdown_panel = false;
+                ui::common::close_popup(dropdown_popup_id);
+                active_dropdown_id             = 0;
+                is_dropdown_popup_open         = false;
+                is_pointer_over_dropdown_panel = false;
             }
             return nullptr;
         }
@@ -91,7 +91,7 @@ namespace ui::widgets
             {
                 return;
             }
-            dropdown_state& state     = g_dropdown_states.at(id);
+            dropdown_state& state     = dropdown_states.at(id);
             state.m_is_open_requested = false;
             state.m_is_closing        = false;
             state.m_progress          = 0;
@@ -104,7 +104,7 @@ namespace ui::widgets
             {
                 return;
             }
-            dropdown_state& state     = g_dropdown_states.at(id);
+            dropdown_state& state     = dropdown_states.at(id);
             state.m_is_open_requested = false;
             state.m_is_closing        = state.m_progress > 0;
             if (state.m_is_closing)
@@ -115,9 +115,9 @@ namespace ui::widgets
             {
                 reset_dropdown(id);
             }
-            if (g_active_dropdown == id)
+            if (active_dropdown_id == id)
             {
-                g_active_dropdown = 0;
+                active_dropdown_id = 0;
             }
         }
 
@@ -281,7 +281,7 @@ namespace ui::widgets
 
         void render_dropdown_exits()
         {
-            for (auto& [id, state] : g_dropdown_states)
+            for (auto& [id, state] : dropdown_states)
             {
                 if (!state.m_is_closing)
                 {
@@ -304,29 +304,29 @@ namespace ui::widgets
 
     void clear_dropdown_state()
     {
-        ui::common::close_popup(g_dropdown_popup_id);
-        g_dropdown_states.clear();
-        g_active_dropdown                = 0;
-        g_dropdown_popup_id              = 0;
-        g_is_dropdown_popup_open         = false;
-        g_is_pointer_over_dropdown_panel = false;
+        ui::common::close_popup(dropdown_popup_id);
+        dropdown_states.clear();
+        active_dropdown_id             = 0;
+        dropdown_popup_id              = 0;
+        is_dropdown_popup_open         = false;
+        is_pointer_over_dropdown_panel = false;
     }
 
     void collect_dropdown_state()
     {
-        ui::common::collect_unused_states(g_dropdown_states);
+        ui::common::collect_unused_states(dropdown_states);
         active_dropdown();
     }
 
     void begin_dropdown_frame()
     {
-        g_dropdown_popup_id              = ImGui::GetID(dropdown_popup_name);
-        g_is_pointer_over_dropdown_panel = false;
-        g_is_dropdown_popup_open         = ImGui::IsPopupOpen(dropdown_popup_name);
+        dropdown_popup_id                = ImGui::GetID(dropdown_popup_name);
+        is_pointer_over_dropdown_panel   = false;
+        is_dropdown_popup_open           = ImGui::IsPopupOpen(dropdown_popup_name);
         dropdown_state* active           = active_dropdown();
-        if (active && !g_is_dropdown_popup_open)
+        if (active && !is_dropdown_popup_open)
         {
-            close_dropdown(g_active_dropdown);
+            close_dropdown(active_dropdown_id);
             active = nullptr;
         }
         if (active)
@@ -338,8 +338,8 @@ namespace ui::widgets
             {
                 return mouse.x >= minimum.x && mouse.x < maximum.x && mouse.y >= minimum.y && mouse.y < maximum.y;
             };
-            g_is_pointer_over_dropdown_panel = contains(bounds.m_minimum, bounds.m_maximum);
-            const bool is_outside            = !contains(active->m_head_minimum, active->m_head_maximum) && !g_is_pointer_over_dropdown_panel;
+            is_pointer_over_dropdown_panel = contains(bounds.m_minimum, bounds.m_maximum);
+            const bool is_outside          = !contains(active->m_head_minimum, active->m_head_maximum) && !is_pointer_over_dropdown_panel;
             if (is_outside && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::IsMouseClicked(ImGuiMouseButton_Right)))
             {
                 if (ImGui::BeginPopup(dropdown_popup_name, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove))
@@ -347,11 +347,11 @@ namespace ui::widgets
                     ImGui::CloseCurrentPopup();
                     ImGui::EndPopup();
                 }
-                close_dropdown(g_active_dropdown);
-                g_is_dropdown_popup_open = ImGui::IsPopupOpen(dropdown_popup_name);
+                close_dropdown(active_dropdown_id);
+                is_dropdown_popup_open = ImGui::IsPopupOpen(dropdown_popup_name);
             }
         }
-        for (auto& [id, state] : g_dropdown_states)
+        for (auto& [id, state] : dropdown_states)
         {
             if (state.m_is_closing)
             {
@@ -382,7 +382,7 @@ namespace ui::widgets
         }
         if (state && (!is_gui_visible || io.AppFocusLost || state->m_visible_frame != ImGui::GetFrameCount() || ((io.MouseWheel != 0 || io.MouseWheelH != 0) && !is_scrolling_options)))
         {
-            close_dropdown(g_active_dropdown);
+            close_dropdown(active_dropdown_id);
             state = nullptr;
         }
         ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(0, 0, 0, 0));
@@ -403,7 +403,7 @@ namespace ui::widgets
         }
         else
         {
-            const ImGuiID animation_id = g_active_dropdown;
+            const ImGuiID animation_id = active_dropdown_id;
             const bool    is_opening   = std::exchange(state->m_is_open_requested, false);
             if (is_opening)
             {
@@ -416,12 +416,12 @@ namespace ui::widgets
             if (ImGui::BeginPopup(dropdown_popup_name, window_flags))
             {
                 ui::common::bring_window_to_front();
-                draw_dropdown_content(*ImGui::GetForegroundDrawList(), animation_id, *state, bounds, g_active_dropdown == animation_id, is_opening);
+                draw_dropdown_content(*ImGui::GetForegroundDrawList(), animation_id, *state, bounds, active_dropdown_id == animation_id, is_opening);
                 ImGui::EndPopup();
             }
             ImGui::PopStyleVar();
         }
-        g_is_dropdown_popup_open = ImGui::IsPopupOpen(dropdown_popup_name);
+        is_dropdown_popup_open = ImGui::IsPopupOpen(dropdown_popup_name);
         ImGui::PopStyleVar(4);
         ImGui::PopStyleColor(2);
         ImGui::PopFont();
@@ -434,13 +434,13 @@ namespace ui::widgets
         const ImVec2    start         = ImGui::GetCursorScreenPos();
         bool            is_clicked    = ImGui::InvisibleButton("trigger", {width, ui::common::scaled(24)});
         const ImGuiID   animation_id  = ImGui::GetID("trigger");
-        dropdown_state& state         = g_dropdown_states[animation_id];
+        dropdown_state& state         = dropdown_states[animation_id];
         const int       frame         = ImGui::GetFrameCount();
         state.m_last_seen_frame       = frame;
         ImDrawList&  draw_list        = *ImGui::GetWindowDrawList();
         const ImVec2 end              = {start.x + width, start.y + ui::common::scaled(24)};
         const bool   is_visible       = ui::common::is_content_visible() && ImGui::IsItemVisible() && !ImGui::GetIO().AppFocusLost;
-        const bool   is_hovered       = !g_is_pointer_over_dropdown_panel && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup);
+        const bool   is_hovered       = !is_pointer_over_dropdown_panel && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup);
         const bool   is_right_clicked = is_visible && is_hovered && ImGui::GetIO().MouseClicked[ImGuiMouseButton_Right];
         bool         is_changed       = false;
         if (state.m_pending_selection && state.m_selection_frame < frame)
@@ -456,24 +456,24 @@ namespace ui::widgets
         {
             state.m_is_empty_expanded = false;
         }
-        is_clicked = !g_is_pointer_over_dropdown_panel && (is_clicked || (g_is_dropdown_popup_open && is_hovered && ImGui::GetIO().MouseClicked[ImGuiMouseButton_Left]));
-        if (g_active_dropdown == animation_id && !ImGui::GetIO().MouseClicked[ImGuiMouseButton_Left] && !ImGui::GetIO().MouseReleased[ImGuiMouseButton_Left])
+        is_clicked = !is_pointer_over_dropdown_panel && (is_clicked || (is_dropdown_popup_open && is_hovered && ImGui::GetIO().MouseClicked[ImGuiMouseButton_Left]));
+        if (active_dropdown_id == animation_id && !ImGui::GetIO().MouseClicked[ImGuiMouseButton_Left] && !ImGui::GetIO().MouseReleased[ImGuiMouseButton_Left])
         {
             is_clicked = false;
         }
         if (is_visible && is_clicked)
         {
-            const bool is_previously_open = g_active_dropdown == animation_id;
-            close_dropdown(g_active_dropdown);
+            const bool is_previously_open = active_dropdown_id == animation_id;
+            close_dropdown(active_dropdown_id);
             if (choices.empty())
             {
                 state.m_is_empty_expanded = !state.m_is_empty_expanded;
             }
             else if (!is_previously_open)
             {
-                g_active_dropdown = animation_id;
+                active_dropdown_id = animation_id;
             }
-            if (g_active_dropdown != 0)
+            if (active_dropdown_id != 0)
             {
                 state.m_head_minimum   = start;
                 state.m_head_maximum   = end;
@@ -482,7 +482,7 @@ namespace ui::widgets
                 mark_input_editing();
             }
         }
-        if (is_visible && (g_active_dropdown == animation_id || state.m_is_closing))
+        if (is_visible && (active_dropdown_id == animation_id || state.m_is_closing))
         {
             state.m_head_minimum       = start;
             state.m_head_maximum       = end;
@@ -490,16 +490,16 @@ namespace ui::widgets
             state.m_opacity            = ImGui::GetStyle().Alpha;
             state.m_visible_frame      = frame;
             const ImVec2 viewport_size = ImGui::GetMainViewport()->Size;
-            if (g_active_dropdown == animation_id && choices.empty())
+            if (active_dropdown_id == animation_id && choices.empty())
             {
                 close_dropdown(animation_id);
             }
-            else if (g_active_dropdown == animation_id && (state.m_choices != choices || state.m_viewport_size.x != viewport_size.x || state.m_viewport_size.y != viewport_size.y || state.m_full_height != ui::common::scaled(13 + 22 * static_cast<float>(choices.size()))))
+            else if (active_dropdown_id == animation_id && (state.m_choices != choices || state.m_viewport_size.x != viewport_size.x || state.m_viewport_size.y != viewport_size.y || state.m_full_height != ui::common::scaled(13 + 22 * static_cast<float>(choices.size()))))
             {
                 prepare_dropdown(animation_id, state, choices);
             }
         }
-        const bool        is_open      = is_visible && g_active_dropdown == animation_id;
+        const bool        is_open      = is_visible && active_dropdown_id == animation_id;
         const bool        is_connected = is_open || (is_visible && state.m_is_closing && state.m_progress > 0);
         const ImDrawFlags corners      = !is_connected || state.m_is_closing ? ImDrawFlags_RoundAll : (state.m_is_upward ? ImDrawFlags_RoundBottom : ImDrawFlags_RoundTop);
         draw_list.AddRectFilled(start, end, ui::common::animate_color(animation_id, "dropdown_hover", is_hovered ? common::accent_hover : common::accent, common::accent), ui::common::scaled(3), corners);

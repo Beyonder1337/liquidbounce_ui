@@ -61,8 +61,8 @@ namespace ui::settings
             int                      m_last_seen_frame     = -1;
         };
 
-        std::unordered_map<const ui::choice_setting*, choice_state> g_choice_states       = {};
-        std::unordered_map<ImGuiID, multi_choose_state>             g_multi_choose_states = {};
+        std::unordered_map<const ui::choice_setting*, choice_state> choice_states       = {};
+        std::unordered_map<ImGuiID, multi_choose_state>             multi_choose_states = {};
 
         bool render_nested(const ui::setting_list& values, bool is_expanded, std::size_t first = 0, bool has_header_margin = true)
         {
@@ -204,8 +204,8 @@ namespace ui::settings
 
     void cancel_choice_transition(const ui::choice_setting& value)
     {
-        const auto found = g_choice_states.find(&value);
-        if (found != g_choice_states.end())
+        const auto found = choice_states.find(&value);
+        if (found != choice_states.end())
         {
             found->second.m_exits.clear();
         }
@@ -215,7 +215,7 @@ namespace ui::settings
     {
         const ImVec2  start           = ImGui::GetCursorScreenPos();
         const float   width           = ImGui::GetContentRegionAvail().x;
-        choice_state& state           = g_choice_states[&value];
+        choice_state& state           = choice_states[&value];
         const ImGuiID presentation_id = ImGui::GetID("choice_transition");
         const bool    is_initializing = state.m_last_seen_frame < 0 || state.m_presentation_id != presentation_id || !value.m_is_mounted;
         if (is_initializing)
@@ -313,7 +313,7 @@ namespace ui::settings
         const float margin        = ui::common::animate(chips_id, "margin", margin_target, ui::common::expansion_duration, margin_target);
         ImGui::Dummy({0, margin});
         const float         width = ImGui::GetContentRegionAvail().x;
-        multi_choose_state& state = g_multi_choose_states[chips_id];
+        multi_choose_state& state = multi_choose_states[chips_id];
         if (!value.m_is_mounted)
         {
             state = {};
@@ -435,13 +435,13 @@ namespace ui::settings
 
     void clear_group_renderer_state()
     {
-        g_choice_states.clear();
-        g_multi_choose_states.clear();
+        choice_states.clear();
+        multi_choose_states.clear();
     }
 
     void collect_group_renderer_state()
     {
-        ui::common::collect_unused_states(g_choice_states);
-        ui::common::collect_unused_states(g_multi_choose_states);
+        ui::common::collect_unused_states(choice_states);
+        ui::common::collect_unused_states(multi_choose_states);
     }
 }

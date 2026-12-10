@@ -33,24 +33,24 @@ namespace ui::widgets
             ImVec2                         m_button_maximum    = {};
         };
 
-        capture_state        g_capture               = {};
-        int                  g_capture_event_frame   = -1;
-        std::optional<ImU32> g_pending_capture_event = {};
+        capture_state        capture               = {};
+        int                  capture_event_frame   = -1;
+        std::optional<ImU32> pending_capture_event = {};
 
         void collect_capture_events()
         {
-            if (!g_pending_capture_event || !ImGui::GetCurrentContext())
+            if (!pending_capture_event || !ImGui::GetCurrentContext())
             {
                 return;
             }
             const ImVector<ImGuiInputEvent>& queued = ImGui::GetCurrentContext()->InputEventsQueue;
             if (std::ranges::none_of(queued, [](const ImGuiInputEvent& event)
             {
-                return event.EventId == *g_pending_capture_event;
+                return event.EventId == *pending_capture_event;
             }))
             {
-                g_capture_event_frame = ImGui::GetFrameCount();
-                g_pending_capture_event.reset();
+                capture_event_frame = ImGui::GetFrameCount();
+                pending_capture_event.reset();
             }
         }
 
@@ -58,25 +58,25 @@ namespace ui::widgets
         {
             for (int index = ImGuiKey_NamedKey_BEGIN; index < ImGuiKey_GamepadStart; ++index)
             {
-                ImGui::SetKeyOwner(static_cast<ImGuiKey>(index), g_capture.m_input_owner);
+                ImGui::SetKeyOwner(static_cast<ImGuiKey>(index), capture.m_input_owner);
             }
         }
 
         void release_capture_keys()
         {
-            if (g_capture.m_input_owner == 0 || !ImGui::GetCurrentContext())
+            if (capture.m_input_owner == 0 || !ImGui::GetCurrentContext())
             {
                 return;
             }
             const ImVector<ImGuiInputEvent>& queued = ImGui::GetCurrentContext()->InputEventsQueue;
             if (!queued.empty())
             {
-                g_pending_capture_event = queued.back().EventId;
+                pending_capture_event = queued.back().EventId;
             }
             for (int index = ImGuiKey_NamedKey_BEGIN; index < ImGuiKey_GamepadStart; ++index)
             {
                 const ImGuiKey key = static_cast<ImGuiKey>(index);
-                if (ImGui::GetKeyOwner(key) == g_capture.m_input_owner)
+                if (ImGui::GetKeyOwner(key) == capture.m_input_owner)
                 {
                     ImGui::SetKeyOwner(key, ImGuiKeyOwner_NoOwner, ui::is_input_down(key) ? ImGuiInputFlags_LockUntilRelease : ImGuiInputFlags_None);
                 }
@@ -101,11 +101,11 @@ namespace ui::widgets
 
         void commit_capture(ImGuiKey key)
         {
-            if (g_capture.m_setting->m_type == ui::setting_type::bind)
+            if (capture.m_setting->m_type == ui::setting_type::bind)
             {
-                ui::bind_setting& bind = static_cast<ui::bind_setting&>(*g_capture.m_setting);
+                ui::bind_setting& bind = static_cast<ui::bind_setting&>(*capture.m_setting);
                 bind.m_bound_key       = key;
-                bind.m_modifiers       = key == ImGuiKey_None ? std::vector<ui::bind_modifier>{} : g_capture.m_modifiers;
+                bind.m_modifiers       = key == ImGuiKey_None ? std::vector<ui::bind_modifier>{} : capture.m_modifiers;
                 if (const std::optional<ui::bind_modifier> modifier = modifier_for_key(key))
                 {
                     std::erase(bind.m_modifiers, *modifier);
@@ -113,24 +113,24 @@ namespace ui::widgets
             }
             else
             {
-                static_cast<ui::key_setting&>(*g_capture.m_setting).m_bound_key = key;
+                static_cast<ui::key_setting&>(*capture.m_setting).m_bound_key = key;
             }
             release_capture_keys();
-            g_capture             = {};
-            g_capture_event_frame = ImGui::GetFrameCount();
+            capture             = {};
+            capture_event_frame = ImGui::GetFrameCount();
         }
 
         void start_capture(ui::setting& value, ImVec2 minimum, ImVec2 maximum)
         {
             release_capture_keys();
-            g_capture                  = {};
-            g_capture.m_setting        = &value;
-            g_capture.m_start_frame    = ImGui::GetFrameCount();
-            g_capture.m_visible_frame  = ImGui::GetFrameCount();
-            g_capture.m_input_owner    = ImGui::GetID("key_capture_input");
-            g_capture.m_button_minimum = minimum;
-            g_capture.m_button_maximum = maximum;
-            g_capture_event_frame      = ImGui::GetFrameCount();
+            capture                  = {};
+            capture.m_setting        = &value;
+            capture.m_start_frame    = ImGui::GetFrameCount();
+            capture.m_visible_frame  = ImGui::GetFrameCount();
+            capture.m_input_owner    = ImGui::GetID("key_capture_input");
+            capture.m_button_minimum = minimum;
+            capture.m_button_maximum = maximum;
+            capture_event_frame      = ImGui::GetFrameCount();
             reserve_capture_keys();
         }
     }
@@ -158,71 +158,71 @@ namespace ui::widgets
 
     bool is_key_capturing()
     {
-        return g_capture.m_setting != nullptr;
+        return capture.m_setting != nullptr;
     }
 
     void clear_key_capture_state()
     {
         release_capture_keys();
-        g_capture             = {};
-        g_capture_event_frame = -1;
-        g_pending_capture_event.reset();
+        capture             = {};
+        capture_event_frame = -1;
+        pending_capture_event.reset();
     }
 
     bool is_key_capture_blocking_input()
     {
-        return is_key_capturing() || g_pending_capture_event.has_value() || g_capture_event_frame == ImGui::GetFrameCount();
+        return is_key_capturing() || pending_capture_event.has_value() || capture_event_frame == ImGui::GetFrameCount();
     }
 
     bool is_key_capture_target(const ui::setting& value)
     {
-        return g_capture.m_setting == &value;
+        return capture.m_setting == &value;
     }
 
     const std::vector<ui::bind_modifier>& key_capture_modifiers()
     {
-        return g_capture.m_modifiers;
+        return capture.m_modifiers;
     }
 
     void cancel_key_capture()
     {
-        if (g_capture.m_setting)
+        if (capture.m_setting)
         {
             release_capture_keys();
-            g_capture             = {};
-            g_capture_event_frame = ImGui::GetFrameCount();
+            capture             = {};
+            capture_event_frame = ImGui::GetFrameCount();
         }
     }
 
     void record_key_capture_press(ImGuiKey key)
     {
-        if (g_capture.m_setting && key != ImGuiKey_None && ui::is_supported_key(key))
+        if (capture.m_setting && key != ImGuiKey_None && ui::is_supported_key(key))
         {
-            g_capture.m_presses.push_back(key);
+            capture.m_presses.push_back(key);
         }
     }
 
     void update_key_capture(bool is_gui_visible)
     {
         collect_capture_events();
-        if (!g_capture.m_setting)
+        if (!capture.m_setting)
         {
             return;
         }
-        if (!is_gui_visible || ImGui::GetIO().AppFocusLost || (is_editing_input() && ImGui::GetFrameCount() > g_capture.m_start_frame) || g_capture.m_visible_frame != ImGui::GetFrameCount())
+        if (!is_gui_visible || ImGui::GetIO().AppFocusLost || (is_editing_input() && ImGui::GetFrameCount() > capture.m_start_frame) || capture.m_visible_frame != ImGui::GetFrameCount())
         {
             cancel_key_capture();
             return;
         }
-        if (ImGui::GetFrameCount() <= g_capture.m_start_frame)
+        if (ImGui::GetFrameCount() <= capture.m_start_frame)
         {
             return;
         }
-        const bool            is_full_bind   = g_capture.m_setting->m_type == ui::setting_type::bind;
+        const bool            is_full_bind   = capture.m_setting->m_type == ui::setting_type::bind;
         const ImVec2          mouse          = ImGui::GetIO().MousePos;
-        const bool            is_over_button = mouse.x >= g_capture.m_button_minimum.x && mouse.x < g_capture.m_button_maximum.x && mouse.y >= g_capture.m_button_minimum.y && mouse.y < g_capture.m_button_maximum.y;
-        std::vector<ImGuiKey> presses        = std::move(g_capture.m_presses);
-        g_capture.m_presses.clear();
+        const bool            is_over_button = mouse.x >= capture.m_button_minimum.x && mouse.x < capture.m_button_maximum.x && mouse.y >= capture.m_button_minimum.y && mouse.y < capture.m_button_maximum.y;
+        std::vector<ImGuiKey> presses        = std::move(capture.m_presses);
+        capture.m_presses.clear();
         if (presses.empty())
         {
             constexpr std::array modifier_keys = std::to_array({ImGuiKey_LeftCtrl, ImGuiKey_LeftShift, ImGuiKey_LeftAlt, ImGuiKey_LeftSuper, ImGuiKey_RightCtrl, ImGuiKey_RightShift, ImGuiKey_RightAlt, ImGuiKey_RightSuper});
@@ -266,26 +266,26 @@ namespace ui::widgets
             }
             if (const std::optional<ui::bind_modifier> modifier = modifier_for_key(key); is_full_bind && modifier)
             {
-                if (std::ranges::find(g_capture.m_modifiers, *modifier) == g_capture.m_modifiers.end())
+                if (std::ranges::find(capture.m_modifiers, *modifier) == capture.m_modifiers.end())
                 {
-                    g_capture.m_modifiers.push_back(*modifier);
+                    capture.m_modifiers.push_back(*modifier);
                 }
-                g_capture.m_last_modifier     = key;
-                g_capture.m_modifier_deadline = ImGui::GetTime() + 1;
+                capture.m_last_modifier     = key;
+                capture.m_modifier_deadline = ImGui::GetTime() + 1;
                 continue;
             }
             commit_capture(key);
             return;
         }
-        if (g_capture.m_last_modifier != ImGuiKey_None && ImGui::GetTime() >= g_capture.m_modifier_deadline)
+        if (capture.m_last_modifier != ImGuiKey_None && ImGui::GetTime() >= capture.m_modifier_deadline)
         {
-            commit_capture(g_capture.m_last_modifier);
+            commit_capture(capture.m_last_modifier);
         }
     }
 
     void mark_key_capture_interaction()
     {
-        g_capture_event_frame = ImGui::GetFrameCount();
+        capture_event_frame = ImGui::GetFrameCount();
     }
 
     void toggle_key_capture(ui::setting& value, ImVec2 minimum, ImVec2 maximum)
@@ -304,12 +304,12 @@ namespace ui::widgets
     {
         if (is_key_capture_target(value))
         {
-            g_capture.m_button_minimum = minimum;
-            g_capture.m_button_maximum = maximum;
+            capture.m_button_minimum = minimum;
+            capture.m_button_maximum = maximum;
             reserve_capture_keys();
             if (ui::common::is_content_visible() && ImGui::IsRectVisible(minimum, maximum))
             {
-                g_capture.m_visible_frame = ImGui::GetFrameCount();
+                capture.m_visible_frame = ImGui::GetFrameCount();
             }
         }
     }

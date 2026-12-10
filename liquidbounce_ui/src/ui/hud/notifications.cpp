@@ -67,10 +67,10 @@ namespace ui::hud
         constexpr float  animation_duration      = 0.2f;
         constexpr double notification_lifetime   = 3.0;
 
-        std::list<notification_state> g_notifications              = {};
-        float                         g_height                     = 0;
-        bool                          g_allow_module_notifications = false;
-        bool                          g_allow_config_notifications = false;
+        std::list<notification_state> notifications              = {};
+        float                         notifications_height       = 0;
+        bool                          allow_module_notifications = false;
+        bool                          allow_config_notifications = false;
 
         const char* title(const notification_state& state)
         {
@@ -170,9 +170,9 @@ namespace ui::hud
         {
             switch (type)
             {
-                case notification_type::module:        return g_allow_module_notifications;
+                case notification_type::module:        return allow_module_notifications;
                 case notification_type::config_saved:
-                case notification_type::config_loaded: return g_allow_config_notifications;
+                case notification_type::config_loaded: return allow_config_notifications;
             }
             return false;
         }
@@ -184,16 +184,16 @@ namespace ui::hud
             {
                 return;
             }
-            const auto existing = std::ranges::find_if(g_notifications, [type, name, category](const notification_state& state)
+            const auto existing = std::ranges::find_if(notifications, [type, name, category](const notification_state& state)
             {
                 return state.m_type == type && state.m_name == name && state.m_category == category;
             });
-            if (existing != g_notifications.end())
+            if (existing != notifications.end())
             {
                 existing->m_is_enabled = is_enabled;
                 existing->m_is_exiting = false;
                 existing->m_expires_at = ImGui::GetTime() + notification_lifetime;
-                g_notifications.splice(g_notifications.begin(), g_notifications, existing);
+                notifications.splice(notifications.begin(), notifications, existing);
                 return;
             }
             notification_state state = {};
@@ -202,22 +202,22 @@ namespace ui::hud
             state.m_category         = category;
             state.m_is_enabled       = is_enabled;
             state.m_expires_at       = ImGui::GetTime() + notification_lifetime;
-            g_notifications.push_front(std::move(state));
+            notifications.push_front(std::move(state));
         }
     }
 
     void init_notifications()
     {
-        g_notifications.clear();
-        g_height                     = 0;
-        g_allow_module_notifications = false;
-        g_allow_config_notifications = false;
+        notifications.clear();
+        notifications_height       = 0;
+        allow_module_notifications = false;
+        allow_config_notifications = false;
     }
 
     void set_notification_visibility(bool allow_module, bool allow_config)
     {
-        g_allow_module_notifications = allow_module;
-        g_allow_config_notifications = allow_config;
+        allow_module_notifications = allow_module;
+        allow_config_notifications = allow_config;
     }
 
     void notify_module(std::string_view category_name, std::string_view module_name, bool is_enabled)
@@ -239,19 +239,19 @@ namespace ui::hud
     {
         if (!is_visible)
         {
-            g_notifications.clear();
+            notifications.clear();
         }
-        std::erase_if(g_notifications, [](const notification_state& state)
+        std::erase_if(notifications, [](const notification_state& state)
         {
             return !is_allowed(state.m_type);
         });
-        g_height = 0;
-        if (g_notifications.empty())
+        notifications_height = 0;
+        if (notifications.empty())
         {
             return {};
         }
         const double now = ImGui::GetTime();
-        for (notification_state& state : g_notifications)
+        for (notification_state& state : notifications)
         {
             state.m_layout = measure_card(state);
             if (!state.m_is_exiting && now >= state.m_expires_at)
@@ -262,7 +262,7 @@ namespace ui::hud
         }
         float bottom       = 0;
         bool  has_previous = false;
-        for (notification_state& state : std::views::reverse(g_notifications))
+        for (notification_state& state : std::views::reverse(notifications))
         {
             if (!state.m_is_exiting)
             {
@@ -276,7 +276,7 @@ namespace ui::hud
             }
         }
         ImGui::PushID("notifications");
-        for (auto iterator = g_notifications.begin(); iterator != g_notifications.end();)
+        for (auto iterator = notifications.begin(); iterator != notifications.end();)
         {
             notification_state& state = *iterator;
             if (!state.m_is_initialized)
@@ -287,21 +287,21 @@ namespace ui::hud
             state.m_position_y = ui::common::animate(state.m_animation_id, "sort_position", state.m_target_y, animation_duration, state.m_target_y);
             if (state.m_is_exiting && state.m_opacity <= 0.0f)
             {
-                iterator = g_notifications.erase(iterator);
+                iterator = notifications.erase(iterator);
                 continue;
             }
-            g_height = std::max(g_height, -state.m_position_y);
+            notifications_height = std::max(notifications_height, -state.m_position_y);
             ++iterator;
         }
         ImGui::PopID();
-        return g_notifications.empty() ? ImVec2{} : ImVec2{card_width, g_height};
+        return notifications.empty() ? ImVec2{} : ImVec2{card_width, notifications_height};
     }
 
     void render_notifications(ImVec2 origin, ImDrawList& draw_list)
     {
-        for (const notification_state& state : g_notifications)
+        for (const notification_state& state : notifications)
         {
-            const ImVec2 start = {origin.x + ui::common::scaled(30) * (1 - state.m_opacity), origin.y + ui::common::scaled(g_height + state.m_position_y)};
+            const ImVec2 start = {origin.x + ui::common::scaled(30) * (1 - state.m_opacity), origin.y + ui::common::scaled(notifications_height + state.m_position_y)};
             draw_card(draw_list, state, start, state.m_opacity);
         }
     }

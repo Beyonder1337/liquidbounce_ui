@@ -45,10 +45,10 @@ namespace ui::hud
             {  "RMB",  ImGuiKey_None, ImGuiMouseButton_Right, {82.5f, 165}, 77.5f},
         });
 
-        ImGuiID                                   g_animation_id   = 0;
-        bool                                      g_is_initialized = false;
-        std::array<float, key_definitions.size()> g_insets         = {};
-        float                                     g_opacity        = 0;
+        ImGuiID                                   animation_id       = 0;
+        bool                                      is_initialized     = false;
+        std::array<float, key_definitions.size()> insets             = {};
+        float                                     keystrokes_opacity = 0;
 
         bool is_held(const key_definition& key)
         {
@@ -149,47 +149,47 @@ namespace ui::hud
 
     void init_keystrokes()
     {
-        if (g_animation_id != 0)
+        if (animation_id != 0)
         {
-            ui::common::reset_animation(g_animation_id, "hud_visibility", 0);
+            ui::common::reset_animation(animation_id, "hud_visibility", 0);
         }
-        g_is_initialized = false;
+        is_initialized = false;
     }
 
     ImVec2 prepare_keystrokes(bool is_visible)
     {
         ImGui::PushID("keystrokes");
-        g_animation_id = ImGui::GetID("hud");
-        if (!g_is_initialized)
+        animation_id = ImGui::GetID("hud");
+        if (!is_initialized)
         {
-            ui::common::reset_animation(g_animation_id, "hud_visibility", 0);
+            ui::common::reset_animation(animation_id, "hud_visibility", 0);
         }
-        g_opacity = ui::common::animate(g_animation_id, "hud_visibility", is_visible ? 1.0f : 0.0f, animation_duration);
+        keystrokes_opacity = ui::common::animate(animation_id, "hud_visibility", is_visible ? 1.0f : 0.0f, animation_duration);
         for (std::size_t index = 0; index < key_definitions.size(); ++index)
         {
             const key_definition& key = key_definitions[index];
             const ImGuiID         id  = ImGui::GetID(key.m_label);
-            if (!g_is_initialized)
+            if (!is_initialized)
             {
                 ui::common::reset_animation(id, "inset", 0);
             }
-            g_insets[index] = ui::common::animate(id, "inset", is_held(key) ? pressed_inset : 0.0f, animation_duration);
+            insets[index] = ui::common::animate(id, "inset", is_held(key) ? pressed_inset : 0.0f, animation_duration);
         }
         ImGui::PopID();
-        g_is_initialized = true;
+        is_initialized = true;
         return {160, hud_height};
     }
 
     void render_keystrokes(ImVec2 origin, ImDrawList& draw_list)
     {
-        if (g_opacity <= 0)
+        if (keystrokes_opacity <= 0)
         {
             return;
         }
-        origin.y += ui::common::scaled(30) * (1 - g_opacity);
+        origin.y += ui::common::scaled(30) * (1 - keystrokes_opacity);
         for (std::size_t index = 0; index < key_definitions.size(); ++index)
         {
-            draw_key(draw_list, key_definitions[index], origin, g_insets[index], g_opacity);
+            draw_key(draw_list, key_definitions[index], origin, insets[index], keystrokes_opacity);
         }
     }
 }

@@ -23,12 +23,12 @@ namespace ui::common
 
         using slide_state = tween_state<float>;
 
-        std::unordered_map<std::uint64_t, tween_state<float>>  g_float_states      = {};
-        std::unordered_map<std::uint64_t, tween_state<ImVec4>> g_color_states      = {};
-        std::unordered_map<ImGuiID, slide_state>               g_slide_states      = {};
-        double                                                 g_animation_time    = 0;
-        const ImGuiContext*                                    g_animation_context = nullptr;
-        int                                                    g_animation_frame   = -1;
+        std::unordered_map<std::uint64_t, tween_state<float>>  float_states           = {};
+        std::unordered_map<std::uint64_t, tween_state<ImVec4>> color_states           = {};
+        std::unordered_map<ImGuiID, slide_state>               slide_states           = {};
+        double                                                 current_animation_time = 0;
+        const ImGuiContext*                                    animation_context      = nullptr;
+        int                                                    animation_frame        = -1;
 
         std::uint64_t animation_key(ImGuiID id, const char* channel)
         {
@@ -38,7 +38,7 @@ namespace ui::common
         template <typename value_type>
         float progress(const tween_state<value_type>& state)
         {
-            const float time = state.m_duration > 0 ? std::clamp(static_cast<float>((g_animation_time - state.m_started_at) / state.m_duration), 0.0f, 1.0f) : 1.0f;
+            const float time = state.m_duration > 0 ? std::clamp(static_cast<float>((current_animation_time - state.m_started_at) / state.m_duration), 0.0f, 1.0f) : 1.0f;
             return iam_eval_preset(animation_ease, time);
         }
 
@@ -58,40 +58,40 @@ namespace ui::common
     {
         const ImGuiContext* context = ImGui::GetCurrentContext();
         const int           frame   = ImGui::GetFrameCount();
-        if (g_animation_context == context && g_animation_frame == frame)
+        if (animation_context == context && animation_frame == frame)
         {
             return;
         }
-        g_animation_context = context;
-        g_animation_frame   = frame;
+        animation_context = context;
+        animation_frame   = frame;
         iam_update_begin_frame();
         iam_clip_update(ImGui::GetIO().DeltaTime);
-        g_animation_time += ImGui::GetIO().DeltaTime * iam_get_global_time_scale();
+        current_animation_time += ImGui::GetIO().DeltaTime * iam_get_global_time_scale();
         collect_animation_state();
     }
 
     void clear_animation_state()
     {
-        g_float_states.clear();
-        g_color_states.clear();
-        g_slide_states.clear();
+        float_states.clear();
+        color_states.clear();
+        slide_states.clear();
     }
 
     void collect_animation_state()
     {
-        ui::common::collect_unused_states(g_float_states);
-        ui::common::collect_unused_states(g_color_states);
-        ui::common::collect_unused_states(g_slide_states);
+        ui::common::collect_unused_states(float_states);
+        ui::common::collect_unused_states(color_states);
+        ui::common::collect_unused_states(slide_states);
     }
 
     double animation_time()
     {
-        return g_animation_time;
+        return current_animation_time;
     }
 
     float slide_progress(ImGuiID id, bool is_open, bool is_mounting, float duration)
     {
-        slide_state& state = g_slide_states[id];
+        slide_state& state = slide_states[id];
         if (is_mounting)
         {
             state = {};
@@ -103,14 +103,14 @@ namespace ui::common
             state.m_from       = evaluate(state);
             state.m_target     = target;
             state.m_duration   = duration * std::abs(target - state.m_from);
-            state.m_started_at = g_animation_time;
+            state.m_started_at = current_animation_time;
         }
         return evaluate(state);
     }
 
     float animate(ImGuiID id, const char* channel, float target, float duration, float initial)
     {
-        const auto          entry = g_float_states.try_emplace(animation_key(id, channel), tween_state<float>{.m_from = initial, .m_target = initial}).first;
+        const auto          entry = float_states.try_emplace(animation_key(id, channel), tween_state<float>{.m_from = initial, .m_target = initial}).first;
         tween_state<float>& state = entry->second;
         state.m_last_seen_frame   = ImGui::GetFrameCount();
         const float current       = evaluate(state);
@@ -119,25 +119,25 @@ namespace ui::common
             state.m_from       = current;
             state.m_target     = target;
             state.m_duration   = std::max(duration, 1e-6f);
-            state.m_started_at = g_animation_time;
+            state.m_started_at = current_animation_time;
         }
         return current;
     }
 
     void reset_animation(ImGuiID id, const char* channel, float value)
     {
-        g_float_states[animation_key(id, channel)] = {.m_from = value, .m_target = value, .m_last_seen_frame = ImGui::GetFrameCount()};
+        float_states[animation_key(id, channel)] = {.m_from = value, .m_target = value, .m_last_seen_frame = ImGui::GetFrameCount()};
     }
 
     void reset_color_animation(ImGuiID id, const char* channel, ImU32 value)
     {
         const ImVec4 color                         = ImGui::ColorConvertU32ToFloat4(value);
-        g_color_states[animation_key(id, channel)] = {.m_from = color, .m_target = color, .m_last_seen_frame = ImGui::GetFrameCount()};
+        color_states[animation_key(id, channel)]   = {.m_from = color, .m_target = color, .m_last_seen_frame = ImGui::GetFrameCount()};
     }
 
     ImVec4 animate_color(ImGuiID id, const char* channel, ImVec4 target, ImVec4 initial, float duration)
     {
-        const auto           entry = g_color_states.try_emplace(animation_key(id, channel), tween_state<ImVec4>{.m_from = initial, .m_target = initial}).first;
+        const auto           entry = color_states.try_emplace(animation_key(id, channel), tween_state<ImVec4>{.m_from = initial, .m_target = initial}).first;
         tween_state<ImVec4>& state = entry->second;
         state.m_last_seen_frame    = ImGui::GetFrameCount();
         const ImVec4 current       = evaluate(state);
@@ -146,7 +146,7 @@ namespace ui::common
             state.m_from       = current;
             state.m_target     = target;
             state.m_duration   = std::max(duration, 1e-6f);
-            state.m_started_at = g_animation_time;
+            state.m_started_at = current_animation_time;
         }
         return current;
     }

@@ -67,15 +67,15 @@ namespace ui::hud
         constexpr const char* empty_text         = "No key bindings";
         constexpr const char* ellipsis           = "\xE2\x80\xA6";
 
-        std::vector<item_state>                  g_items          = {};
-        std::unordered_map<ImGuiID, std::size_t> g_item_indices   = {};
-        ImGuiID                                  g_animation_id   = 0;
-        bool                                     g_is_initialized = false;
-        ImVec2                                   g_size           = {};
-        float                                    g_opacity        = 0;
-        float                                    g_empty_y        = 0;
-        float                                    g_empty_opacity  = 0;
-        float                                    g_empty_extent   = 0;
+        std::vector<item_state>                  items             = {};
+        std::unordered_map<ImGuiID, std::size_t> item_indices      = {};
+        ImGuiID                                  animation_id      = 0;
+        bool                                     is_initialized    = false;
+        ImVec2                                   card_size         = {};
+        float                                    card_opacity      = 0;
+        float                                    empty_row_y       = 0;
+        float                                    empty_row_opacity = 0;
+        float                                    empty_row_extent  = 0;
 
         float text_width(ImFont* font, float size, std::string_view text)
         {
@@ -84,7 +84,7 @@ namespace ui::hud
 
         std::size_t synchronize_items()
         {
-            for (item_state& state : g_items)
+            for (item_state& state : items)
             {
                 state.m_is_visible = false;
             }
@@ -98,25 +98,25 @@ namespace ui::hud
                     ui::common::push_id(module.m_name);
                     const ImGuiID id = ImGui::GetID("item");
                     ImGui::PopID();
-                    auto                    found = g_item_indices.find(id);
+                    auto                    found = item_indices.find(id);
                     const ui::bind_setting* bind  = ui::module_bind(module);
-                    if (found != g_item_indices.end())
+                    if (found != item_indices.end())
                     {
-                        g_items[found->second].m_order = order;
+                        items[found->second].m_order = order;
                     }
                     ++order;
                     if (!bind || bind->m_bound_key == ImGuiKey_None)
                     {
                         continue;
                     }
-                    if (found == g_item_indices.end())
+                    if (found == item_indices.end())
                     {
                         item_state state     = {};
                         state.m_animation_id = id;
-                        g_items.push_back(std::move(state));
-                        found = g_item_indices.emplace(id, g_items.size() - 1).first;
+                        items.push_back(std::move(state));
+                        found = item_indices.emplace(id, items.size() - 1).first;
                     }
-                    item_state& state              = g_items[found->second];
+                    item_state& state              = items[found->second];
                     const bool  is_binding_changed = state.m_key != bind->m_bound_key || state.m_modifiers != bind->m_modifiers;
                     if (is_binding_changed)
                     {
@@ -136,12 +136,12 @@ namespace ui::hud
                 }
                 ImGui::PopID();
             }
-            if (!std::ranges::is_sorted(g_items, {}, &item_state::m_order))
+            if (!std::ranges::is_sorted(items, {}, &item_state::m_order))
             {
-                std::ranges::stable_sort(g_items, {}, &item_state::m_order);
-                for (std::size_t index = 0; index < g_items.size(); ++index)
+                std::ranges::stable_sort(items, {}, &item_state::m_order);
+                for (std::size_t index = 0; index < items.size(); ++index)
                 {
-                    g_item_indices[g_items[index].m_animation_id] = index;
+                    item_indices[items[index].m_animation_id] = index;
                 }
             }
             return count;
@@ -151,7 +151,7 @@ namespace ui::hud
         {
             const ui::context& context = ui::get_context();
             float              width   = minimum_card_width;
-            for (item_state& state : g_items)
+            for (item_state& state : items)
             {
                 ImFont*     name_font = context.get_font(font_weight::medium);
                 ImFont*     bind_font = context.get_font(font_weight::regular);
@@ -186,7 +186,7 @@ namespace ui::hud
         float update_items()
         {
             float y = 0;
-            for (item_state& state : g_items)
+            for (item_state& state : items)
             {
                 const ImU32 name_target = state.m_is_enabled ? enabled_color : common::text;
                 const ImU32 bind_target = state.m_is_enabled ? common::accent : muted_color;
@@ -264,7 +264,7 @@ namespace ui::hud
             const ImVec2 content     = {start.x + ui::common::scaled(card_padding), header_bottom + ui::common::scaled(body_padding)};
             const ImVec2 content_end = {end.x - ui::common::scaled(card_padding), end.y - ui::common::scaled(body_padding)};
             draw_list.PushClipRect(content, {std::max(content.x, content_end.x), std::max(content.y, content_end.y)}, true);
-            for (item_state& state : g_items)
+            for (item_state& state : items)
             {
                 draw_item(draw_list, state, {content.x, content.y + ui::common::scaled(state.m_position_y)}, content_end.x, opacity);
             }
@@ -285,77 +285,77 @@ namespace ui::hud
 
     void init_key_binds()
     {
-        for (const item_state& state : g_items)
+        for (const item_state& state : items)
         {
             ui::common::reset_animation(state.m_animation_id, "visibility", 0);
             ui::common::reset_animation(state.m_animation_id, "row_extent", 0);
         }
-        if (g_animation_id != 0)
+        if (animation_id != 0)
         {
-            ui::common::reset_animation(g_animation_id, "hud_visibility", 0);
-            ui::common::reset_animation(g_animation_id, "empty_visibility", 0);
-            ui::common::reset_animation(g_animation_id, "empty_extent", 0);
+            ui::common::reset_animation(animation_id, "hud_visibility", 0);
+            ui::common::reset_animation(animation_id, "empty_visibility", 0);
+            ui::common::reset_animation(animation_id, "empty_extent", 0);
         }
-        g_items.clear();
-        g_item_indices.clear();
-        g_is_initialized = false;
-        g_opacity        = 0;
-        g_size           = {};
+        items.clear();
+        item_indices.clear();
+        is_initialized = false;
+        card_opacity   = 0;
+        card_size      = {};
     }
 
     ImVec2 prepare_key_binds(bool is_visible)
     {
-        if (!is_visible && g_opacity <= 0)
+        if (!is_visible && card_opacity <= 0)
         {
-            return g_size;
+            return card_size;
         }
         ImGui::PushID("keybinds");
-        g_animation_id                     = ImGui::GetID("hud");
+        animation_id                       = ImGui::GetID("hud");
         const std::size_t count            = synchronize_items();
         const float       target_width     = measure_width();
         const float       body_height      = count == 0 ? hud_font_size : row_extent * static_cast<float>(count) - row_spacing;
         const float       collapsed_height = card_header_height;
         const float       target_height    = is_visible ? card_header_height + 2 * body_padding + body_height : collapsed_height;
-        if (!g_is_initialized)
+        if (!is_initialized)
         {
-            ui::common::reset_animation(g_animation_id, "hud_visibility", 0);
-            ui::common::reset_animation(g_animation_id, "empty_visibility", count == 0 ? 1.0f : 0.0f);
-            ui::common::reset_animation(g_animation_id, "empty_extent", count == 0 ? row_extent : 0);
-            ui::common::reset_animation(g_animation_id, "width", target_width);
-            ui::common::reset_animation(g_animation_id, "height", collapsed_height);
-            g_is_initialized = true;
+            ui::common::reset_animation(animation_id, "hud_visibility", 0);
+            ui::common::reset_animation(animation_id, "empty_visibility", count == 0 ? 1.0f : 0.0f);
+            ui::common::reset_animation(animation_id, "empty_extent", count == 0 ? row_extent : 0);
+            ui::common::reset_animation(animation_id, "width", target_width);
+            ui::common::reset_animation(animation_id, "height", collapsed_height);
+            is_initialized = true;
         }
-        const float opacity       = ui::common::animate(g_animation_id, "hud_visibility", is_visible ? 1.0f : 0.0f, animation_duration);
-        const float empty_opacity = ui::common::animate(g_animation_id, "empty_visibility", count == 0 ? 1.0f : 0.0f, animation_duration);
-        const float empty_extent  = ui::common::animate(g_animation_id, "empty_extent", count == 0 ? row_extent : 0, animation_duration);
-        const float width         = ui::common::animate(g_animation_id, "width", target_width, animation_duration, target_width);
-        const float height        = ui::common::animate(g_animation_id, "height", target_height, animation_duration, target_height);
-        g_size                    = {width, height};
-        g_opacity                 = opacity;
-        g_empty_opacity           = empty_opacity;
-        g_empty_extent            = empty_extent;
-        g_empty_y                 = update_items();
+        const float opacity       = ui::common::animate(animation_id, "hud_visibility", is_visible ? 1.0f : 0.0f, animation_duration);
+        const float empty_opacity = ui::common::animate(animation_id, "empty_visibility", count == 0 ? 1.0f : 0.0f, animation_duration);
+        const float empty_extent  = ui::common::animate(animation_id, "empty_extent", count == 0 ? row_extent : 0, animation_duration);
+        const float width         = ui::common::animate(animation_id, "width", target_width, animation_duration, target_width);
+        const float height        = ui::common::animate(animation_id, "height", target_height, animation_duration, target_height);
+        card_size                 = {width, height};
+        card_opacity              = opacity;
+        empty_row_opacity         = empty_opacity;
+        empty_row_extent          = empty_extent;
+        empty_row_y               = update_items();
         ImGui::PopID();
-        return g_size;
+        return card_size;
     }
 
     void render_key_binds(ImVec2 origin, ImDrawList& draw_list)
     {
-        draw_card(draw_list, origin, ui::common::scaled(g_size.x, g_size.y), g_opacity, g_empty_y, g_empty_opacity, g_empty_extent);
-        const std::size_t removed = std::erase_if(g_items, [](const item_state& state)
+        draw_card(draw_list, origin, ui::common::scaled(card_size.x, card_size.y), card_opacity, empty_row_y, empty_row_opacity, empty_row_extent);
+        const std::size_t removed = std::erase_if(items, [](const item_state& state)
         {
             const bool remove = !state.m_is_visible && state.m_opacity <= 0 && state.m_row_extent <= 0;
             if (remove)
             {
-                g_item_indices.erase(state.m_animation_id);
+                item_indices.erase(state.m_animation_id);
             }
             return remove;
         });
         if (removed != 0)
         {
-            for (std::size_t index = 0; index < g_items.size(); ++index)
+            for (std::size_t index = 0; index < items.size(); ++index)
             {
-                g_item_indices.at(g_items[index].m_animation_id) = index;
+                item_indices.at(items[index].m_animation_id) = index;
             }
         }
     }

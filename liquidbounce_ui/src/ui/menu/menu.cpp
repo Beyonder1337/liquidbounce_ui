@@ -28,12 +28,12 @@ namespace ui::menu
             configs
         };
 
-        ui::menu::menu_tab g_active_tab        = ui::menu::menu_tab::click_gui;
-        bool               g_was_editor_active = false;
+        ui::menu::menu_tab active_tab        = ui::menu::menu_tab::click_gui;
+        bool               was_editor_active = false;
 
         bool is_editor_active()
         {
-            return g_is_visible && g_active_tab == ui::menu::menu_tab::hud_editor;
+            return g_is_visible && active_tab == ui::menu::menu_tab::hud_editor;
         }
 
         bool render_tab_bar(menu_tab& active, float opacity)
@@ -118,26 +118,26 @@ namespace ui::menu
 
     void init()
     {
-        g_active_tab        = ui::menu::menu_tab::click_gui;
-        g_was_editor_active = false;
+        active_tab        = ui::menu::menu_tab::click_gui;
+        was_editor_active = false;
         ui::menu::init_config_page();
     }
 
     bool is_click_gui_active()
     {
-        return g_is_visible && g_active_tab == ui::menu::menu_tab::click_gui;
+        return g_is_visible && active_tab == ui::menu::menu_tab::click_gui;
     }
 
     bool is_configs_active()
     {
-        return g_is_visible && g_active_tab == ui::menu::menu_tab::configs;
+        return g_is_visible && active_tab == ui::menu::menu_tab::configs;
     }
 
     bool render()
     {
         constexpr ImGuiID animation = ui::common::animation_channel_id("tabbed_clickgui");
         const float       opacity   = ui::common::animate(animation, "visibility", g_is_visible ? 1.0f : 0.0f, 0.2f);
-        const bool        changed   = render_tab_bar(g_active_tab, opacity);
+        const bool        changed   = render_tab_bar(active_tab, opacity);
         hud::set_notification_visibility(!g_is_visible || is_click_gui_active(), is_configs_active());
         if (changed)
         {
@@ -145,13 +145,13 @@ namespace ui::menu
             ui::hud::unmount_editor();
         }
         const bool editor = is_editor_active();
-        if (!editor && g_was_editor_active)
+        if (!editor && was_editor_active)
         {
             ui::hud::unmount_editor();
         }
-        g_was_editor_active = editor;
-        ui::menu::render_click_gui(g_active_tab == ui::menu::menu_tab::click_gui);
-        ui::menu::render_config_page(g_active_tab == ui::menu::menu_tab::configs);
+        was_editor_active = editor;
+        ui::menu::render_click_gui(active_tab == ui::menu::menu_tab::click_gui);
+        ui::menu::render_config_page(active_tab == ui::menu::menu_tab::configs);
         hud::render(editor);
         ui::hud::render_editor(editor);
         ui::common::bring_window_to_front("##clickgui_tabs");

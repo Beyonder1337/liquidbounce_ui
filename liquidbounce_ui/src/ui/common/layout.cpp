@@ -24,20 +24,20 @@ namespace ui::common
             int   m_last_seen_frame = -1;
         };
 
-        bool                                      g_is_content_visible = true;
-        std::unordered_map<ImGuiID, height_state> g_height_states      = {};
+        bool                                      content_visible = true;
+        std::unordered_map<ImGuiID, height_state> height_states   = {};
     }
 
-    content_scope::content_scope(bool is_visible) : m_is_previously_visible(g_is_content_visible)
+    content_scope::content_scope(bool is_visible) : m_is_previously_visible(content_visible)
     {
-        g_is_content_visible &= is_visible;
-        ImGui::BeginDisabled(!g_is_content_visible);
+        content_visible &= is_visible;
+        ImGui::BeginDisabled(!content_visible);
     }
 
     content_scope::~content_scope()
     {
         ImGui::EndDisabled();
-        g_is_content_visible = m_is_previously_visible;
+        content_visible = m_is_previously_visible;
     }
 
     content_indent_scope::content_indent_scope(float amount) : m_amount(amount)
@@ -166,13 +166,13 @@ namespace ui::common
 
     bool is_content_visible()
     {
-        return g_is_content_visible;
+        return content_visible;
     }
 
     float cached_height(ImGuiID id, float fallback)
     {
-        const auto found = g_height_states.find(id);
-        if (found == g_height_states.end())
+        const auto found = height_states.find(id);
+        if (found == height_states.end())
         {
             return fallback;
         }
@@ -182,17 +182,17 @@ namespace ui::common
 
     void cache_height(ImGuiID id, float height)
     {
-        g_height_states[id] = {height, ImGui::GetFrameCount()};
+        height_states[id] = {height, ImGui::GetFrameCount()};
     }
 
     void clear_layout_state()
     {
-        g_height_states.clear();
+        height_states.clear();
     }
 
     void collect_layout_state()
     {
-        collect_unused_states(g_height_states);
+        collect_unused_states(height_states);
     }
 
     reveal_block begin_reveal(const char* id, bool is_open, float width, float estimated_height, float duration, bool is_slide, bool is_mounting)

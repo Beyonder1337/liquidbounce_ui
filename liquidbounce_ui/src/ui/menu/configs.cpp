@@ -26,8 +26,8 @@ namespace ui::menu
 {
     namespace
     {
-        std::string g_name        = {};
-        bool        g_was_visible = false;
+        std::string config_name = {};
+        bool        was_visible = false;
 
         void render_entry(const ui::config::config_entry& entry)
         {
@@ -37,7 +37,7 @@ namespace ui::menu
             ImGui::PushID(static_cast<int>(entry.m_ui_id));
             if (ImGui::InvisibleButton("load", {width, height}) && ui::config::load(entry.m_filename))
             {
-                g_name = entry.m_name;
+                config_name = entry.m_name;
                 widgets::cancel_key_capture();
                 ui::hud::unmount_editor();
                 ui::menu::unmount_click_gui_settings();
@@ -62,8 +62,8 @@ namespace ui::menu
 
     void init_config_page()
     {
-        g_name.clear();
-        g_was_visible = false;
+        config_name.clear();
+        was_visible = false;
     }
 
     void render_config_page(bool is_active)
@@ -72,9 +72,9 @@ namespace ui::menu
         const bool             visible   = g_is_visible && is_active;
         if (visible)
         {
-            ui::config::refresh(!g_was_visible);
+            ui::config::refresh(!was_visible);
         }
-        g_was_visible               = visible;
+        was_visible                 = visible;
         constexpr ImGuiID animation = ui::common::animation_channel_id("configs");
         const float       opacity   = ui::common::animate(animation, "visibility", visible ? 1.0f : 0.0f, 0.2f);
         if (opacity <= 0)
@@ -118,12 +118,12 @@ namespace ui::menu
             const float save_width  = std::min(ui::common::scaled(80), width / 3);
             const float input_width = std::max(1.0f, width - padding * 2 - save_width - ui::common::scaled(10));
             ImGui::SetCursorPos({padding, row_y});
-            widgets::text_input("config_name", g_name, "Config name", input_width);
+            widgets::text_input("config_name", config_name, "Config name", input_width);
             ImGui::SetCursorPos({width - padding - save_width, row_y});
-            const bool has_name = g_name.find_first_not_of(" \t\r\n") != std::string::npos;
+            const bool has_name = config_name.find_first_not_of(" \t\r\n") != std::string::npos;
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * (has_name ? 1.0f : 0.45f));
             ImGui::BeginDisabled(!has_name);
-            if (ImGui::InvisibleButton("save", {save_width, row_height}) && ui::config::save(g_name))
+            if (ImGui::InvisibleButton("save", {save_width, row_height}) && ui::config::save(config_name))
             {
                 const std::u8string saved_name = ui::config::selected_file().stem().u8string();
                 ui::hud::notify_config_saved(std::string(saved_name.begin(), saved_name.end()));

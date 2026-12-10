@@ -25,11 +25,11 @@ namespace ui::hud
 {
     namespace
     {
-        bool        g_is_open             = false;
-        bool        g_should_focus_search = false;
-        std::string g_query               = {};
-        ImVec2      g_minimum             = {};
-        ImVec2      g_maximum             = {};
+        bool        is_open             = false;
+        bool        should_focus_search = false;
+        std::string search_query        = {};
+        ImVec2      drawer_minimum      = {};
+        ImVec2      drawer_maximum      = {};
 
         float component_height(const ui::hud::component& component, float width)
         {
@@ -74,9 +74,9 @@ namespace ui::hud
 
         void close_component_drawer()
         {
-            g_is_open             = false;
-            g_should_focus_search = false;
-            g_query.clear();
+            is_open             = false;
+            should_focus_search = false;
+            search_query.clear();
         }
 
         void render_component_drawer(bool is_active, float opacity)
@@ -86,7 +86,7 @@ namespace ui::hud
             const float          button_height = ui::common::scaled(ui::common::body_size + 16);
             const ImVec2         button_start  = {viewport.Pos.x + (viewport.Size.x - button_width) / 2, viewport.Pos.y + ui::common::scaled(70 - transition_distance * (1 - opacity))};
             const ImVec2         button_end    = {button_start.x + button_width, button_start.y + button_height};
-            if (is_active && g_is_open && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !contains(button_start, button_end, ImGui::GetIO().MousePos) && !contains(g_minimum, g_maximum, ImGui::GetIO().MousePos))
+            if (is_active && is_open && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !contains(button_start, button_end, ImGui::GetIO().MousePos) && !contains(drawer_minimum, drawer_maximum, ImGui::GetIO().MousePos))
             {
                 close_component_drawer();
             }
@@ -103,9 +103,9 @@ namespace ui::hud
                 ui::common::bring_window_to_front();
                 if (ImGui::InvisibleButton("toggle", {button_width, button_height}))
                 {
-                    g_is_open = !g_is_open;
-                    g_query.clear();
-                    g_should_focus_search = g_is_open;
+                    is_open = !is_open;
+                    search_query.clear();
+                    should_focus_search = is_open;
                 }
                 ImDrawList& button_list = *ImGui::GetWindowDrawList();
                 button_list.AddRectFilled(button_start, button_end, common::with_alpha(ImGui::IsItemHovered() ? common::accent_hover : common::accent), ui::common::scaled(5));
@@ -113,14 +113,14 @@ namespace ui::hud
                 ImGui::End();
             }
             constexpr ImGuiID animation = ui::common::animation_channel_id("hud_editor_drawer");
-            const float       progress  = ui::common::animate(animation, "fly", g_is_open ? 1.0f : 0.0f, 0.2f);
+            const float       progress  = ui::common::animate(animation, "fly", is_open ? 1.0f : 0.0f, 0.2f);
             if (progress <= 0)
             {
                 ImGui::PopStyleVar(4);
                 return;
             }
             std::vector<const ui::hud::component*> filtered = {};
-            const std::string                      query    = lowercase(g_query);
+            const std::string                      query    = lowercase(search_query);
             for (const ui::hud::component* component : ui::get_component_catalog())
             {
                 if (lowercase(component->m_name).find(query) != std::string::npos)
@@ -142,32 +142,32 @@ namespace ui::hud
             const float top           = button_end.y + ui::common::scaled(20);
             const float list_height   = std::max(1.0f, std::min({content_height, ui::common::scaled(400), viewport.Pos.y + viewport.Size.y - ui::common::scaled(10) - top - search_height}));
             const float drawer_height = std::max(1.0f, (search_height + list_height) * progress);
-            g_minimum                 = {viewport.Pos.x + (viewport.Size.x - width) / 2, top};
-            g_maximum                 = {g_minimum.x + width, top + drawer_height};
-            ImGui::SetNextWindowPos(g_minimum);
+            drawer_minimum            = {viewport.Pos.x + (viewport.Size.x - width) / 2, top};
+            drawer_maximum            = {drawer_minimum.x + width, top + drawer_height};
+            ImGui::SetNextWindowPos(drawer_minimum);
             ImGui::SetNextWindowSize({width, drawer_height});
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * progress);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowMinSize, {1, 1});
-            ImGui::Begin("##hud_component_drawer", nullptr, flags | (is_active && g_is_open ? 0 : ImGuiWindowFlags_NoInputs));
+            ImGui::Begin("##hud_component_drawer", nullptr, flags | (is_active && is_open ? 0 : ImGuiWindowFlags_NoInputs));
             ui::common::bring_window_to_front();
             ImDrawList& draw_list = *ImGui::GetWindowDrawList();
             draw_list.PushClipRect(viewport.Pos, {viewport.Pos.x + viewport.Size.x, viewport.Pos.y + viewport.Size.y});
-            ui::common::draw_shadow(draw_list, g_minimum, g_maximum, common::settings_background, ui::common::scaled(5));
-            draw_list.AddRectFilled(g_minimum, g_maximum, common::with_alpha(common::panel_body), ui::common::scaled(5));
+            ui::common::draw_shadow(draw_list, drawer_minimum, drawer_maximum, common::settings_background, ui::common::scaled(5));
+            draw_list.AddRectFilled(drawer_minimum, drawer_maximum, common::with_alpha(common::panel_body), ui::common::scaled(5));
             const float center = viewport.Pos.x + viewport.Size.x / 2;
             draw_list.AddTriangleFilled({center - ui::common::scaled(8), top}, {center + ui::common::scaled(8), top}, {center, top - ui::common::scaled(8)}, common::with_alpha(common::panel_body));
             draw_list.PopClipRect();
             {
-                ui::common::content_scope visibility = ui::common::content_scope(is_active && g_is_open);
+                ui::common::content_scope visibility = ui::common::content_scope(is_active && is_open);
                 ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.5f);
                 ImGui::SetCursorPos(ui::common::scaled(25, 15));
-                if (g_should_focus_search)
+                if (should_focus_search)
                 {
                     ImGui::SetKeyboardFocusHere();
-                    g_should_focus_search = false;
+                    should_focus_search = false;
                 }
-                widgets::text_input("hud_component_search", g_query, "Search", std::max(1.0f, width - ui::common::scaled(50)), true);
-                draw_list.AddRectFilled({g_minimum.x, top + search_height - ui::common::scaled(2)}, {g_maximum.x, top + search_height}, common::with_alpha(common::accent));
+                widgets::text_input("hud_component_search", search_query, "Search", std::max(1.0f, width - ui::common::scaled(50)), true);
+                draw_list.AddRectFilled({drawer_minimum.x, top + search_height - ui::common::scaled(2)}, {drawer_maximum.x, top + search_height}, common::with_alpha(common::accent));
                 ImGui::SetCursorPos({0, search_height});
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ui::common::scaled(15, 15));
                 if (ImGui::BeginChild("components", {width, list_height}, ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav))

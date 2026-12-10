@@ -12,7 +12,7 @@ namespace ui
 {
     namespace
     {
-        context g_context = {};
+        context current_context = {};
     }
 
     void context::set_icon_atlas(ImTextureID icon_atlas) noexcept
@@ -80,13 +80,13 @@ namespace ui
 
     const context& get_context()
     {
-        return g_context;
+        return current_context;
     }
 
     void set_context(const context& value)
     {
-        g_context         = value;
+        current_context   = value;
         const float scale = value.get_scale();
-        g_context.set_scale(std::isfinite(scale) ? std::clamp(scale, 0.5f, 8.0f) : 1.0f);
+        current_context.set_scale(std::isfinite(scale) ? std::clamp(scale, 0.5f, 8.0f) : 1.0f);
     }
 }

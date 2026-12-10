@@ -21,8 +21,8 @@ namespace ui::widgets
             void*                  m_user_data = nullptr;
         };
 
-        int     g_editing_frame   = -1;
-        ImGuiID g_active_input_id = 0;
+        int     editing_frame   = -1;
+        ImGuiID active_input_id = 0;
 
         int resize_text(ImGuiInputTextCallbackData* data)
         {
@@ -55,19 +55,19 @@ namespace ui::widgets
 
     bool is_editing_input()
     {
-        return ImGui::GetIO().WantTextInput || g_editing_frame == ImGui::GetFrameCount();
+        return ImGui::GetIO().WantTextInput || editing_frame == ImGui::GetFrameCount();
     }
 
     void clear_input_state()
     {
-        ui::common::clear_active_item(g_active_input_id);
-        g_active_input_id = 0;
-        g_editing_frame   = -1;
+        ui::common::clear_active_item(active_input_id);
+        active_input_id = 0;
+        editing_frame   = -1;
     }
 
     void mark_input_editing()
     {
-        g_editing_frame = ImGui::GetFrameCount();
+        editing_frame = ImGui::GetFrameCount();
     }
 
     bool text_input(const char* id, std::string& value, const char* hint, float width, bool is_inline, ImGuiInputTextFlags flags, float border_width, ImGuiInputTextCallback callback, void* user_data)
@@ -96,11 +96,11 @@ namespace ui::widgets
         }
         if (ImGui::IsItemActive())
         {
-            g_active_input_id = ImGui::GetItemID();
+            active_input_id = ImGui::GetItemID();
         }
-        else if (g_active_input_id == ImGui::GetItemID())
+        else if (active_input_id == ImGui::GetItemID())
         {
-            g_active_input_id = 0;
+            active_input_id = 0;
         }
         const ImVec2 minimum = ImGui::GetItemRectMin();
         const ImVec2 maximum = ImGui::GetItemRectMax();

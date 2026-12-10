@@ -1131,23 +1131,24 @@ namespace
             ui::common::apply_style();
             for (const bool is_range : {false, true})
             {
-                double                from     = 20;
-                double                to       = 80;
-                bool                  mounting = true;
-                ImVec2                start    = {};
-                std::array<ImVec2, 2> handles  = {};
-                float                 length   = 0;
-                const std::string     name     = "smooth_slider_" + std::to_string(scale) + (is_range ? "_range" : "_single");
-                const auto            draw     = [&]()
+                double                from       = 20;
+                double                to         = 80;
+                bool                  mounting   = true;
+                float                 track_left = 0;
+                std::array<ImVec2, 2> handles    = {};
+                float                 length     = 0;
+                const std::string     name       = "smooth_slider_" + std::to_string(scale) + (is_range ? "_range" : "_single");
+                const auto            draw       = [&]()
                 {
                     ImGui::SetNextWindowPos({20, 20});
                     ImGui::SetNextWindowSize({ui::common::scaled(320), ui::common::scaled(140)});
                     ImGui::Begin(name.c_str(), nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings);
-                    length = ImGui::GetContentRegionAvail().x - ui::common::scaled(10);
                     ui::widgets::number_row("Value", from, is_range ? &to : nullptr, 0, 100, "", false, mounting);
-                    start                       = ImGui::GetItemRectMin();
+                    const float handle_radius   = ui::common::scaled(6);
+                    track_left                  = ImGui::GetItemRectMin().x + handle_radius;
+                    length                      = ImGui::GetItemRectSize().x - 2 * handle_radius;
                     const ImDrawList& draw_list = *ImGui::GetWindowDrawList();
-                    const int         vertices  = circle_vertices(ui::common::scaled(6), true);
+                    const int         vertices  = circle_vertices(handle_radius, true);
                     handles[is_range ? 1 : 0]   = vertex_center(draw_list, draw_list.VtxBuffer.Size - vertices, vertices);
                     if (is_range)
                     {
@@ -1166,7 +1167,7 @@ namespace
                 io.AddMousePosEvent(original.x + length * 0.35f, original.y);
                 frame(draw);
                 check(from > 50 && from <= to, "Dragging a slider did not update its target value immediately");
-                const float target_x = start.x + length * static_cast<float>(from / 100) + ui::common::scaled(6);
+                const float target_x = track_left + length * static_cast<float>(from / 100);
                 check(handles[0].x < target_x - ui::common::scaled(5), "Dragging bypassed slider smoothing");
                 frame(draw);
                 check(handles[0].x > original.x && handles[0].x < target_x, "A dragged handle did not move smoothly toward its target");
@@ -1174,8 +1175,8 @@ namespace
                 frame(draw);
                 settle(draw, 0.2f);
                 check(std::abs(handles[0].x - target_x) < 0.1f, "A released slider failed to settle exactly");
-                click(draw, {start.x + length * 0.1f, handles[0].y});
-                check(from < 20 && handles[0].x > start.x + length * 0.15f, "Track clicking did not retain smooth handle motion");
+                click(draw, {track_left + length * 0.1f, handles[0].y});
+                check(from < 20 && handles[0].x > track_left + length * 0.15f, "Track clicking did not retain smooth handle motion");
                 io.AddMousePosEvent(handles[0].x, handles[0].y);
                 io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
                 frame(draw);
@@ -1191,7 +1192,7 @@ namespace
                     frame(draw);
                     io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
                     frame(draw);
-                    io.AddMousePosEvent(start.x - length, handles[1].y);
+                    io.AddMousePosEvent(track_left - length, handles[1].y);
                     frame(draw);
                     check(to == from && handles[1].x > handles[0].x, "The upper range handle crossed its lower bound or lost smoothing");
                     io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
@@ -2525,8 +2526,10 @@ namespace
         check(!has_cards(), "Returning from HUD Editor replayed a module notification");
 
         check(module.m_settings.size() == 1 && ui::module_bind(module) == &bind, "Bind demo retained an unused Bind component");
-        const ui::module& key_module = ui::g_categories[1].m_modules[2];
-        check(key_module.m_settings.size() == 2 && key_module.m_key_actions.size() == 1 && key_module.m_settings.front() == key_module.m_key_actions.front().m_setting, "Key demo retained an unused Key component");
+        const ui::module&                      key_module  = demo_module("Misc", "Key");
+        const std::shared_ptr<ui::key_setting> trigger_key = demo_setting<ui::key_setting>("Misc", "Key", "TriggerKey");
+        check(key_module.m_settings.size() == 3 && ui::module_bind(key_module) != nullptr, "Key demo settings do not include exactly one default Bind alongside its two explicit settings");
+        check(key_module.m_key_actions.size() == 1 && key_module.m_key_actions.front().m_setting == trigger_key, "Key demo action does not use its TriggerKey setting");
         bind.m_action = ui::bind_action::toggle;
         ui::hud::init_notifications();
     }

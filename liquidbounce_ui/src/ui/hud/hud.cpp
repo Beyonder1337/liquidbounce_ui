@@ -32,9 +32,9 @@ namespace ui::hud
             ImVec2     m_size      = {};
         };
 
-        std::unordered_map<std::string, component_bounds> g_component_bounds = {};
-        std::vector<prepared_component>                   g_frames           = {};
-        std::vector<editor_element>                       g_targets          = {};
+        std::unordered_map<std::string, component_bounds> component_bounds_by_id = {};
+        std::vector<prepared_component>                   prepared_frames        = {};
+        std::vector<editor_element>                       drag_targets           = {};
 
         bool begin_component(hud::component& component, ImVec2 size, ImVec2 position, bool is_in_editor, float editor_opacity)
         {
@@ -89,9 +89,9 @@ namespace ui::hud
 
     void init()
     {
-        g_component_bounds.clear();
-        g_frames.clear();
-        g_targets.clear();
+        component_bounds_by_id.clear();
+        prepared_frames.clear();
+        drag_targets.clear();
         ui::hud::init_array_list();
         ui::hud::init_key_binds();
         ui::hud::init_keystrokes();
@@ -104,12 +104,12 @@ namespace ui::hud
         const ImGuiViewport& viewport         = *ImGui::GetMainViewport();
         const float          scale            = get_context().get_scale();
         const ImVec2         logical_viewport = {viewport.Size.x / scale, viewport.Size.y / scale};
-        std::erase_if(g_component_bounds, [](const auto& entry)
+        std::erase_if(component_bounds_by_id, [](const auto& entry)
         {
             return ui::get_component(entry.first) == nullptr;
         });
-        std::vector<prepared_component>& frames  = g_frames;
-        std::vector<editor_element>&     targets = g_targets;
+        std::vector<prepared_component>& frames  = prepared_frames;
+        std::vector<editor_element>&     targets = drag_targets;
         frames.clear();
         targets.clear();
         frames.reserve(ui::g_hud_components.size());
@@ -145,7 +145,7 @@ namespace ui::hud
             hud::component* component     = frame.m_component;
             const ImVec2    size          = frame.m_size;
             ImVec2          position      = component_position(component->m_alignment, size, logical_viewport);
-            const auto [stored, inserted] = g_component_bounds.try_emplace(component->m_id, component_bounds{position, size});
+            const auto [stored, inserted] = component_bounds_by_id.try_emplace(component->m_id, component_bounds{position, size});
             component_bounds& bounds      = stored->second;
             if (component->m_is_enabled)
             {

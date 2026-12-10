@@ -38,8 +38,8 @@ namespace ui::settings
             int         m_last_seen_frame = -1;
         };
 
-        std::unordered_map<ImGuiID, picker_state> g_picker_states = {};
-        std::unordered_map<ImGuiID, hex_state>    g_hex_states    = {};
+        std::unordered_map<ImGuiID, picker_state> picker_states = {};
+        std::unordered_map<ImGuiID, hex_state>    hex_states    = {};
 
         void draw_checkerboard(ImVec2 minimum, ImVec2 maximum, float cell_size)
         {
@@ -76,7 +76,7 @@ namespace ui::settings
 
         void color_picker(ImGuiID animation_id, std::uint32_t& value)
         {
-            picker_state& state     = g_picker_states[animation_id];
+            picker_state& state     = picker_states[animation_id];
             state.m_last_seen_frame = ImGui::GetFrameCount();
             if (!state.m_is_initialized || state.m_last_value != value)
             {
@@ -162,11 +162,11 @@ namespace ui::settings
     void render_color(ui::color_setting& value)
     {
         const ImGuiID picker_id = ImGui::GetID("hsv");
-        hex_state&    state     = g_hex_states[ImGui::GetID("hex")];
+        hex_state&    state     = hex_states[ImGui::GetID("hex")];
         if (!value.m_is_mounted)
         {
             state = {};
-            g_picker_states.erase(picker_id);
+            picker_states.erase(picker_id);
             ui::common::reset_animation(ImGui::GetID("picker"), "reveal", value.m_is_expanded ? 1.0f : 0.0f);
         }
         state.m_last_seen_frame = ImGui::GetFrameCount();
@@ -216,13 +216,13 @@ namespace ui::settings
 
     void clear_color_renderer_state()
     {
-        g_picker_states.clear();
-        g_hex_states.clear();
+        picker_states.clear();
+        hex_states.clear();
     }
 
     void collect_color_renderer_state()
     {
-        ui::common::collect_unused_states(g_picker_states);
-        ui::common::collect_unused_states(g_hex_states);
+        ui::common::collect_unused_states(picker_states);
+        ui::common::collect_unused_states(hex_states);
     }
 }

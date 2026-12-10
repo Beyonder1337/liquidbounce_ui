@@ -28,7 +28,7 @@ namespace ui
 {
     namespace
     {
-        bool g_is_initialized = false;
+        bool is_initialized = false;
 
         class style_scope
         {
@@ -59,7 +59,7 @@ namespace ui
             throw std::invalid_argument("UI initialization requires at least one font");
         }
         ui::validate_catalog_with_categories(categories);
-        if (g_is_initialized)
+        if (is_initialized)
         {
             shutdown();
         }
@@ -74,14 +74,14 @@ namespace ui
         hud::init();
         ui::init_runtime(ui::hud::notify_module);
         menu::init();
-        g_is_initialized = true;
+        is_initialized = true;
     }
 
     void render()
     {
         common::callback_scope callbacks = {};
-        IM_ASSERT(g_is_initialized);
-        if (!g_is_initialized)
+        IM_ASSERT(is_initialized);
+        if (!is_initialized)
         {
             return;
         }
@@ -140,7 +140,7 @@ namespace ui
 
     void shutdown()
     {
-        if (!g_is_initialized)
+        if (!is_initialized)
         {
             return;
         }
@@ -153,12 +153,12 @@ namespace ui
         ui::shutdown_runtime();
         g_categories.clear();
         set_context({});
-        g_is_initialized = false;
+        is_initialized = false;
     }
 
     void set_scale(float scale)
     {
-        if (g_is_initialized)
+        if (is_initialized)
         {
             ui::context context = get_context();
             context.set_scale(scale);
@@ -168,7 +168,7 @@ namespace ui
 
     void submit_key_press(ImGuiKey key)
     {
-        if (g_is_initialized)
+        if (is_initialized)
         {
             widgets::record_key_capture_press(key);
         }

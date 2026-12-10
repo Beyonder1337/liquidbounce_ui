@@ -14,7 +14,7 @@ namespace ui::common
 {
     namespace
     {
-        panel_clip_scope* g_panel_clip = nullptr;
+        panel_clip_scope* panel_clip = nullptr;
 
         float edge_distance(ImVec2 start, ImVec2 end, ImVec2 point)
         {
@@ -212,14 +212,14 @@ namespace ui::common
     panel_clip_scope::panel_clip_scope(ImVec2 minimum, ImVec2 maximum, float rounding) : m_minimum(minimum), m_maximum(maximum), m_rounding(rounding)
     {
         m_outline._SetPixelDensity(ImGui::GetPixelDensity());
-        IM_ASSERT(!g_panel_clip);
+        IM_ASSERT(!panel_clip);
         m_outline.PathRect(minimum, maximum, rounding, ImDrawFlags_RoundBottom);
-        g_panel_clip = this;
+        panel_clip = this;
     }
 
     panel_clip_scope::~panel_clip_scope()
     {
-        g_panel_clip = nullptr;
+        panel_clip = nullptr;
         for (ImDrawList* draw_list : m_draw_lists)
         {
             clip_draw_list(*draw_list);
@@ -229,9 +229,9 @@ namespace ui::common
     void track_draw_list()
     {
         ImDrawList* draw_list = ImGui::GetWindowDrawList();
-        if (g_panel_clip && std::ranges::find(g_panel_clip->m_draw_lists, draw_list) == g_panel_clip->m_draw_lists.end())
+        if (panel_clip && std::ranges::find(panel_clip->m_draw_lists, draw_list) == panel_clip->m_draw_lists.end())
         {
-            g_panel_clip->m_draw_lists.push_back(draw_list);
+            panel_clip->m_draw_lists.push_back(draw_list);
         }
     }
 }
