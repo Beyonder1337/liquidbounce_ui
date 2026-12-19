@@ -9,7 +9,6 @@
 #include <numbers>
 #include <string>
 
-#include <ImAnim/im_anim.h>
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
 
@@ -21,7 +20,6 @@
 #include "../common/style.h"
 #include "../runtime.h"
 #include "../settings/view.h"
-#include "clickgui.h"
 #include "menu.h"
 #include "ui/catalog.h"
 #include "ui/context.h"

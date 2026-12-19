@@ -4,7 +4,6 @@
 #include <array>
 #include <cctype>
 #include <cmath>
-#include <cstddef>
 #include <cstdio>
 #include <string>
 #include <string_view>
@@ -19,6 +18,7 @@
 #include "../runtime.h"
 #include "../widgets/text_input.h"
 #include "component.h"
+#include "ui/catalog.h"
 #include "ui/context.h"
 
 namespace ui::hud

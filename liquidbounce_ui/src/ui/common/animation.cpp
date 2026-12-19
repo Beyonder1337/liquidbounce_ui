@@ -5,6 +5,9 @@
 #include <cstdint>
 #include <unordered_map>
 
+#include <ImAnim/im_anim.h>
+#include <imgui/imgui.h>
+
 #include "state_cache.h"
 
 namespace ui::common

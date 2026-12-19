@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <array>
-#include <cstddef>
 #include <numbers>
 #include <string>
 #include <string_view>

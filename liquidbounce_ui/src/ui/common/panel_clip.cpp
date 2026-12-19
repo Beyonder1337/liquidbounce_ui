@@ -8,6 +8,7 @@
 #include <limits>
 #include <vector>
 
+#include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
 
 namespace ui::common

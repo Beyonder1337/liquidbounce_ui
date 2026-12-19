@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <cstddef>
 #include <limits>
 #include <list>
 #include <ranges>
@@ -16,6 +15,7 @@
 #include "../runtime.h"
 #include "component.h"
 #include "components.h"
+#include "hud.h"
 #include "ui/catalog.h"
 #include "ui/context.h"
 

@@ -3,7 +3,6 @@
 #include <imgui/imgui.h>
 
 #include "component.h"
-#include "hud.h"
 
 namespace ui::hud
 {

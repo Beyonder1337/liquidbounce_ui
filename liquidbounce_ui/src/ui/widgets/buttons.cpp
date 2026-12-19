@@ -4,12 +4,12 @@
 #include <numbers>
 #include <string>
 
-#include <ImAnim/im_anim.h>
 #include <imgui/imgui.h>
 
 #include "../common/animation.h"
 #include "../common/drawing.h"
 #include "../common/style.h"
+#include "ui/catalog.h"
 
 namespace ui::widgets
 {

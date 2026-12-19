@@ -2,7 +2,6 @@
 
 #include <stdexcept>
 #include <utility>
-#include <vector>
 
 #include <imgui/imgui.h>
 
@@ -18,6 +17,7 @@
 #include "menu/menu.h"
 #include "runtime.h"
 #include "settings/view.h"
+#include "ui/catalog.h"
 #include "ui/context.h"
 #include "widgets/binding.h"
 #include "widgets/dropdown.h"

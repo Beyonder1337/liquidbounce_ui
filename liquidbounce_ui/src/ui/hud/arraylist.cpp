@@ -7,7 +7,6 @@
 #include <utility>
 #include <vector>
 
-#include <ImAnim/im_anim.h>
 #include <imgui/imgui.h>
 
 #include "../common/animation.h"
@@ -15,7 +14,6 @@
 #include "../common/layout.h"
 #include "../common/style.h"
 #include "../runtime.h"
-#include "component.h"
 #include "components.h"
 #include "ui/catalog.h"
 #include "ui/context.h"

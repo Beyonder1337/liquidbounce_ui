@@ -14,7 +14,6 @@
 #include "../common/style.h"
 #include "../widgets/text_input.h"
 #include "renderers.h"
-#include "ui/catalog.h"
 
 namespace ui::settings
 {

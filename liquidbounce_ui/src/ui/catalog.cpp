@@ -1,6 +1,8 @@
 #include "ui/catalog.h"
 
+#include <memory>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace ui

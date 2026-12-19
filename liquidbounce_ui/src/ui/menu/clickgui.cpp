@@ -7,7 +7,6 @@
 #include <utility>
 #include <vector>
 
-#include <ImAnim/im_anim.h>
 #include <imgui/imgui.h>
 
 #include "../common/animation.h"

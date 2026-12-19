@@ -6,7 +6,8 @@
 #include <cstddef>
 #include <limits>
 #include <string>
-#include <string_view>
+
+#include <imgui/imgui.h>
 
 #include "style.h"
 #include "ui/context.h"

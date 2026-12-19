@@ -5,8 +5,14 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
+#include <string>
+#include <string_view>
 #include <system_error>
+
+#include <imgui/imgui.h>
 
 namespace ui::common
 {

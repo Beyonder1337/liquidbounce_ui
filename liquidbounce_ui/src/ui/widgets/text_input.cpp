@@ -6,6 +6,8 @@
 #include <exception>
 #include <string>
 
+#include <imgui/imgui.h>
+
 #include "../common/layout.h"
 #include "../common/style.h"
 #include "state.h"
